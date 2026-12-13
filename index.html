@@ -44,6 +44,15 @@
             vertical-align: text-bottom;
             animation: blink 1s step-end infinite;
         }
+        #version-badge {
+            position: fixed;
+            bottom: 8px;
+            right: 12px;
+            color: #555555;
+            font-size: 13px;
+            user-select: none;
+            pointer-events: none;
+        }
         @keyframes blink {
             50% { opacity: 0; }
         }
@@ -51,6 +60,7 @@
 </head>
 <body onclick="document.getElementById('user-input').focus()">
     <div id="terminal"></div><div id="input-area" style="display:none;"><input type="text" id="user-input" autocomplete="off" spellcheck="false"><span id="cursor"></span></div>
+    <div id="version-badge">1</div>
 
     <script>
         const terminal = document.getElementById('terminal');
@@ -75,7 +85,7 @@
                 for (let i = 0; i < val.length; i++) {
                     buffer.push(val.charCodeAt(i));
                 }
-                buffer.push(10); // Phím Enter (\n)
+                buffer.push(10);
 
                 const done = resolveInput;
                 resolveInput = null;
@@ -85,9 +95,7 @@
 
         var Module = {
             preRun: [function() {
-                // Ghi đè cả stdin (nhập) và stdout (xuất từng chữ kể cả không có \n)
                 FS.init(
-                    // 1. Hàm đọc bàn phím (stdin)
                     function() {
                         if (buffer.length > 0) return buffer.shift();
                         return Asyncify.handleAsync(function() {
@@ -99,10 +107,8 @@
                             });
                         });
                     },
-                    // 2. Hàm in từng ký tự ra màn hình ngay lập tức (stdout)
                     function(charCode) {
                         if (charCode !== null && charCode !== 0) {
-                            // Xóa màn hình nếu gặp mã ANSI xóa màn hình (\033[2J)
                             terminal.textContent += String.fromCharCode(charCode);
                             if (terminal.textContent.endsWith('\x1b[2J\x1b[1;1H')) {
                                 terminal.textContent = '';
@@ -110,7 +116,6 @@
                             window.scrollTo(0, document.body.scrollHeight);
                         }
                     },
-                    // 3. Hàm in lỗi (stderr) - bỏ qua cảnh báo hệ thống
                     function(charCode) {}
                 );
             }]

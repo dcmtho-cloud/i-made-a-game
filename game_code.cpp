@@ -143,7 +143,7 @@ void plinko()
 {
 	amount_rolls = 0;
 	cout << "how many time would you like to play? " << endl;
-	if (!(cin >> amount_rolls))
+	if (!(cin >> amount_rolls) || !(amount_rolls * 10 > money || amount_rolls < 0))
 	{
 		cin.clear();
 		cin.ignore(10000, '\n');
@@ -286,6 +286,11 @@ void patch()	// major update -> new game -> quality of life -> bugfix -> mini bu
 		cout << "- Added current gamecode to gamecode mode" << endl;
 		cout << "- Fix bug: the code 'press enter to continue' automatically got skipped" << endl;
 		cout << "- fixed plinko animation" << endl;
+
+		_sleep (500);
+		cout << "Patch 3.0.2.2:" << endl;
+		cout << "- Fix bug: bet with negative money" << endl;
+		cout << "- Automatic lose when money is equal or below 0" << endl;
 		
 	cout << "Press enter to continue";
 	cin.ignore(numeric_limits<streamsize>::max(), '\n');
@@ -300,7 +305,7 @@ void paper_scissor_rock()
 		system ("cls");
 		cout << "you have " << fixed << setprecision(0) << money << " money" << endl;
 		cout << "how much money are you willing to bet? " << endl;
-		if (!(cin >> bet_amount))
+		if (!(cin >> bet_amount) || !(bet_amount > money || bet_amount < 0))
 		{
 			cin.clear();
 			cin.ignore(10000, '\n');
@@ -369,7 +374,7 @@ void crate()
 		system ("cls");
 		cout << "you have " << fixed << setprecision(0) << money << " money" << endl;
 		cout << "how much money are you willing to bet? " << endl;
-		if (!(cin >> bet_amount))
+		if (!(cin >> bet_amount) || !(bet_amount > money || bet_amount < 0))
 		{
 			cin.clear();
 			cin.ignore(10000, '\n');
@@ -600,7 +605,7 @@ void slot_machine()
 {
 	amount_rolls = 0;
 	cout << "how many time would you like to roll? " << endl;
-	if (!(cin >> amount_rolls))
+	if (!(cin >> amount_rolls) || !(amount_rolls * 10 > money || amount_rolls < 0))
 	{
 		cin.clear();
 		cin.ignore(10000, '\n');
@@ -661,7 +666,7 @@ void roulette()
 		system ("cls");
 		cout << "you have " << money << " money" << endl;
 		cout << "how much money are you willing to bet? " << endl;
-		if (!(cin >> bet_amount))
+		if (!(cin >> bet_amount) || !(bet_amount > money || bet_amount < 0))
 		{
 			cin.clear();
 			cin.ignore(10000, '\n');
@@ -751,7 +756,7 @@ void guess_number()
 		_sleep (500); 
 		cout << "you have " << money << " money" << endl;
 		cout << "how much money are you willing to bet? " << endl;
-		if (!(cin >> bet_amount))
+		if (!(cin >> bet_amount) || !(bet_amount > money || bet_amount < 0))
 		{
 			cin.clear();
 			cin.ignore(10000, '\n');
@@ -812,7 +817,6 @@ void guess_number()
 		}	
 	}
 }
-///*
 
 string my_to_string(long long num) 
 {
@@ -872,7 +876,7 @@ void game_code_enter()
 int main()
 {
 	cout << unitbuf;
-	while (true)
+	while (money > 0)
 	{
 		system ("cls");
 		switch (menu_type)
@@ -947,5 +951,6 @@ int main()
 		}
 	}
 	system ("cls");
+	cout << "You broke, you lose" << endl;
 	return 0;
 }

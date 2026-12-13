@@ -2398,7 +2398,7 @@ var FS_createPreloadedFile = (parent, name, url, canRead = undefined, canWrite =
   
       // Only cache full string reads (when maxBytesToRead is omitted).
       // We use `== null` here since its shorter than `=== undefined`
-      var useCache = maxBytesToRead == null && ptr >= 65536 && ptr < 87685;
+      var useCache = maxBytesToRead == null && ptr >= 65536 && ptr < 87797;
       if (useCache) {
         var rtn = UTF8ToString_cache[ptr];
         if (rtn != null) {
@@ -5224,9 +5224,9 @@ function checkIncomingModuleAPI() {
   ignoredModuleProp('wasmBinary');
 }
 var ASM_CONSTS = {
-  88290: ($0, $1) => { if (window.setCursor) window.setCursor($0, $1); },  
- 88342: ($0, $1) => { if (window.setCursor) window.setCursor($0, $1); },  
- 88394: ($0, $1) => { if (window.setCursor) window.setCursor($0, $1); }
+  88402: ($0, $1) => { if (window.setCursor) window.setCursor($0, $1); },  
+ 88454: ($0, $1) => { if (window.setCursor) window.setCursor($0, $1); },  
+ 88506: ($0, $1) => { if (window.setCursor) window.setCursor($0, $1); }
 };
 function __asyncjs__js_get_input() { return Asyncify.handleAsync(async () => { return await window.getConsoleLine(); }); }
 

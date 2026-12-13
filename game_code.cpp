@@ -16,11 +16,11 @@ using namespace std;
 #define GetStdHandle(x) 0
 #define SetConsoleCursorPosition(h, c) cout << "\033[" << ((c).Y + 1) << ";" << ((c).X + 1) << "H"
 
-#define _sleep(ms) usleep((ms) * 1000)
+//#define _sleep(ms) usleep((ms) * 1000)
 #define system(cmd)
 
-#define getch() cin.get()
-#define _getch() cin.get()
+//#define getch() cin.get()
+//#define _getch() cin.get()
 #define kbhit() 0
 #define _kbhit() 0
 #define clrscr() cout << "\033[2J\033[1;1H"

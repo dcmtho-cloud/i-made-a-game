@@ -66,7 +66,7 @@
     <div id="output-box">
         <div id="terminal"></div><div id="input-area" style="display:none;"><input type="text" id="user-input" autocomplete="off" spellcheck="false"><span id="cursor"></span></div>
     </div>
-    <div id="version-badge">12</div>
+    <div id="version-badge">14</div>
 
     <script>
         const outputBox = document.getElementById('output-box');
@@ -75,7 +75,6 @@
         const userInput = document.getElementById('user-input');
         let resolveInput = null;
 
-        // Show any JS errors directly in the console so it never freezes silently
         window.onerror = function(msg) {
             terminal.textContent += '\n[JS Error]: ' + msg + '\n';
         };

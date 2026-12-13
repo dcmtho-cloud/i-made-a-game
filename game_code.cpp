@@ -825,6 +825,9 @@ string code_encrypt(long long num)
 {
 	if (num == 0) 
 		return "0";
+
+	result = "";
+	
     while (num > 0) 
     {
         result += ALPHABET[num % 62];

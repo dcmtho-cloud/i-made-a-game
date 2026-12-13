@@ -66,7 +66,7 @@
     <div id="output-box">
         <div id="terminal"></div><div id="input-area" style="display:none;"><input type="text" id="user-input" autocomplete="off" spellcheck="false"><span id="cursor"></span></div>
     </div>
-    <div id="version-badge">17</div>
+    <div id="version-badge">21</div>
 
     <script>
         const outputBox = document.getElementById('output-box');
@@ -74,7 +74,6 @@
         const inputArea = document.getElementById('input-area');
         const userInput = document.getElementById('user-input');
         let resolveInput = null;
-        let lineBuf = '';
 
         window.onerror = function(msg) {
             terminal.textContent += '\n[JS Error]: ' + msg + '\n';
@@ -94,10 +93,16 @@
 
         function writeText(str) {
             terminal.textContent += str;
+            // Clear screen if \033[2J appears
             if (terminal.textContent.includes('\x1b[2J')) {
                 const parts = terminal.textContent.split('\x1b[2J');
-                terminal.textContent = parts[parts.length - 1].replace(/^\x1b\[1;1H/, '');
+                terminal.textContent = parts[parts.length - 1];
             }
+            // Strip ALL remaining ANSI codes (with or without the leading \x1b byte)
+            terminal.textContent = terminal.textContent
+                .replace(/\x1b\[[0-9;]*[a-zA-Z]/g, '')
+                .replace(/\x1b/g, '')
+                .replace(/\[1;1H/g, '');
             outputBox.scrollTop = outputBox.scrollHeight;
         }
 
@@ -135,7 +140,6 @@
             },
             printErr: function(text) {},
             preRun: [function() {
-                // Flush every single character immediately so prompts without \n show up right away
                 TTY.default_tty_ops.put_char = function(tty, val) {
                     if (val !== null) {
                         writeText(String.fromCharCode(val));

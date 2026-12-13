@@ -6,19 +6,26 @@
     <style>
         body {
             background-color: #0c0c0c;
-            color: #cccccc;
+            color: #ffffff;
             font-family: 'Consolas', 'Lucida Console', 'Courier New', monospace;
             font-size: 16px;
             margin: 0;
-            padding: 12px;
+            padding: 16px;
             height: 100vh;
             box-sizing: border-box;
-            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
             cursor: text;
         }
-        #terminal {
+        #output-box {
+            border: 1px solid #ffffff;
+            padding: 12px;
+            flex-grow: 1;
+            overflow-y: auto;
             white-space: pre-wrap;
             word-wrap: break-word;
+        }
+        #terminal {
             display: inline;
         }
         #input-area {
@@ -27,7 +34,7 @@
         #user-input {
             background: transparent;
             border: none;
-            color: #cccccc;
+            color: #ffffff;
             font-family: inherit;
             font-size: inherit;
             outline: none;
@@ -40,14 +47,14 @@
             display: inline-block;
             width: 8px;
             height: 16px;
-            background-color: #cccccc;
+            background-color: #ffffff;
             vertical-align: text-bottom;
             animation: blink 1s step-end infinite;
         }
         #version-badge {
-            margin-top: 5px;
+            margin-top: 5em;
             color: #ffffff;
-            font-size: 14px;
+            font-size: 16px;
             user-select: none;
         }
         @keyframes blink {
@@ -56,12 +63,13 @@
     </style>
 </head>
 <body onclick="document.getElementById('user-input').focus()">
-    <div>
+    <div id="output-box">
         <div id="terminal"></div><div id="input-area" style="display:none;"><input type="text" id="user-input" autocomplete="off" spellcheck="false"><span id="cursor"></span></div>
     </div>
-    <div id="version-badge">4</div>
+    <div id="version-badge">6</div>
 
     <script>
+        const outputBox = document.getElementById('output-box');
         const terminal = document.getElementById('terminal');
         const inputArea = document.getElementById('input-area');
         const userInput = document.getElementById('user-input');
@@ -101,7 +109,7 @@
                             return new Promise(function(resolve) {
                                 inputArea.style.display = 'inline';
                                 userInput.focus();
-                                window.scrollTo(0, document.body.scrollHeight);
+                                outputBox.scrollTop = outputBox.scrollHeight;
                                 resolveInput = resolve;
                             });
                         });
@@ -112,7 +120,7 @@
                             if (terminal.textContent.endsWith('\x1b[2J\x1b[1;1H')) {
                                 terminal.textContent = '';
                             }
-                            window.scrollTo(0, document.body.scrollHeight);
+                            outputBox.scrollTop = outputBox.scrollHeight;
                         }
                     },
                     function(charCode) {}

@@ -290,6 +290,7 @@ void patch()	// major update -> new game -> quality of life -> bugfix -> mini bu
 		_sleep (500);
 		cout << "Patch 3.0.2.2:" << endl;
 		cout << "- Fix bug: bet with negative money" << endl;
+		cout << "- Fix bug: the result shows before betting in roulette" << endl;
 		cout << "- Automatic lose when money is equal or below 0" << endl;
 		
 	cout << "Press enter to continue";
@@ -701,7 +702,7 @@ void roulette()
 							color = "red";
 					}
 			}
-			cout << number << color << endl;
+			//cout << number << color << endl;
 			cout << "what is your bet? (number / color)" << endl;
 			cin >> bet_color;					
 			if (bet_color == "black" || bet_color == "red" || bet_color == "yellow")

@@ -56,32 +56,40 @@
         const terminal = document.getElementById('terminal');
         const inputArea = document.getElementById('input-area');
         const userInput = document.getElementById('user-input');
-        let inputQueue = [];
+        let resolveInput = null;
 
-        // Tự động co giãn chiều rộng ô nhập theo số chữ gõ vào
+        // Tự động co giãn chiều rộng ô nhập
         userInput.addEventListener('input', function() {
             this.style.width = Math.max(1, this.value.length) + 'ch';
         });
 
-        // Bắt phím Enter để gửi chữ vào lệnh cin >> của C++
+        // Gửi dữ liệu khi bấm Enter
         userInput.addEventListener('keydown', function(e) {
-            if (e.key === 'Enter') {
+            if (e.key === 'Enter' && resolveInput) {
                 e.preventDefault();
                 const val = this.value;
                 terminal.textContent += val + '\n';
                 this.value = '';
                 this.style.width = '1ch';
                 inputArea.style.display = 'none';
-
-                // Đưa từng ký tự và dấu xuống dòng vào bộ đệm stdin của Emscripten
-                for (let i = 0; i < val.length; i++) {
-                    inputQueue.push(val.charCodeAt(i));
-                }
-                inputQueue.push(10); // Ký tự Enter (\n)
+                
+                const done = resolveInput;
+                resolveInput = null;
+                done(val);
             }
         });
 
-        // Cấu hình kết nối trực tiếp với file index.js của Emscripten
+        // Hàm chờ nhập liệu bất đồng bộ (không làm treo trình duyệt)
+        function waitForConsoleInput() {
+            return new Promise(resolve => {
+                inputArea.style.display = 'inline';
+                userInput.focus();
+                window.scrollTo(0, document.body.scrollHeight);
+                resolveInput = resolve;
+            });
+        }
+
+        // Kết nối với Emscripten thông qua cơ chế ASYNCIFY chuẩn
         var Module = {
             print: function(text) {
                 terminal.textContent += text + '\n';
@@ -91,16 +99,18 @@
                 terminal.textContent += text + '\n';
             },
             preRun: [function() {
-                // Ghi đè hàm đọc dữ liệu bàn phím (stdin) để không hiện pop-up
+                let buffer = [];
+                // Dùng Asyncify.handleAsync để tạm dừng C++ đúng cách mà không gây vòng lặp vô tận
                 FS.init(function() {
-                    if (inputQueue.length > 0) {
-                        return inputQueue.shift();
-                    }
-                    // Khi C++ gọi cin mà chưa có chữ, bật con trỏ nhấp nháy ngay tại dòng đó
-                    inputArea.style.display = 'inline';
-                    userInput.focus();
-                    window.scrollTo(0, document.body.scrollHeight);
-                    return null;
+                    if (buffer.length > 0) return buffer.shift();
+                    return Asyncify.handleAsync(async () => {
+                        const line = await waitForConsoleInput();
+                        for (let i = 0; i < line.length; i++) {
+                            buffer.push(line.charCodeAt(i));
+                        }
+                        buffer.push(10);
+                        return buffer.shift();
+                    });
                 });
             }]
         };

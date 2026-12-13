@@ -66,7 +66,7 @@
     <div id="output-box">
         <div id="terminal"></div><div id="input-area" style="display:none;"><input type="text" id="user-input" autocomplete="off" spellcheck="false"><span id="cursor"></span></div>
     </div>
-    <div id="version-badge">8</div>
+    <div id="version-badge">9</div>
 
     <script>
         const outputBox = document.getElementById('output-box');
@@ -103,7 +103,17 @@
         });
 
         var Module = {
+            print: function(text) {
+                if (text.includes('\x1b[2J')) {
+                    terminal.textContent = text.replace(/\x1b\[2J(\x1b\[1;1H)?/g, '') + '\n';
+                } else {
+                    terminal.textContent += text + '\n';
+                }
+                outputBox.scrollTop = outputBox.scrollHeight;
+            },
+            printErr: function(text) {},
             preRun: [function() {
+                // Leave stdout & stderr as null so Emscripten keeps line-buffering active!
                 FS.init(
                     function() {
                         if (buffer.length > 0) return buffer.shift();
@@ -120,16 +130,8 @@
                             });
                         });
                     },
-                    function(charCode) {
-                        if (charCode !== null && charCode !== 0) {
-                            terminal.textContent += String.fromCharCode(charCode);
-                            if (terminal.textContent.endsWith('\x1b[2J\x1b[1;1H')) {
-                                terminal.textContent = '';
-                            }
-                            outputBox.scrollTop = outputBox.scrollHeight;
-                        }
-                    },
-                    function(charCode) {}
+                    null,
+                    null
                 );
             }]
         };

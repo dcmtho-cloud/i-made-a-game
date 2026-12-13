@@ -156,7 +156,7 @@ void plinko()
 		{	
 			system ("cls");
 			money = money - 10;
-			cout << "your balance: " << money << endl;
+			cout << "Your balance: " << money << endl;
 			cout << "                                                            .       .       ." << endl;
 			cout << "                                                        .       .       .       ." << endl;
 			cout << "                                                    .       .       .       .       ." << endl;
@@ -280,8 +280,12 @@ void patch()	// mayjor update -> new game -> quality of life -> bugfix
 		cout << "- Fix bug gamecode doesn't shows up when leaving" << endl << endl;
 		
 		_sleep (500);
-		cout << "Patch 3.0.0.0:" << endl;
-		cout << "- Added compatibility to linux users" << endl;
+		cout << "Patch 3.0.1.1:" << endl;
+		cout << "- Added the game to https://github.com/dcmtho-cloud/slotmacide" << endl;
+		//cout << "- Delete menu: leave" << endl;
+		//cout << "- Added current gamecode to gamecode mode" << endl;
+		//cout << "- Fix bug when enter the wrong gamecode, it doesn't say you where wrong'" << endl;
+		cout << "- fixed plinko animation" << endl;
 		
 	cout << "Press enter to continue";
 	cin.ignore(numeric_limits<streamsize>::max(), '\n');
@@ -423,7 +427,7 @@ void menu_()
 {
 		cout << "balance: " << money << endl;
 		cout << "what do you want do do?" << endl;
-		cout << "gamecode / code / rule / patch / slot_machine / roulette / guess_number / crate / paper_scissor_rock / plinko / leave" << endl;
+		cout << "gamecode / code / rule / patch / slot_machine / roulette / guess_number / crate / paper_scissor_rock / plinko" << endl;
 		cin >> menu;
 		if (menu == "code")
 			menu_type = 0;
@@ -431,8 +435,10 @@ void menu_()
 			menu_type = 1;
 		else if (menu == "roulette")
 			menu_type = 2;
+		/*
 		else if (menu == "leave")
 			menu_type = 3;
+		*/
 		else if (menu == "rule")
 			menu_type = 4;
 		else if (menu == "guess_number")
@@ -839,6 +845,10 @@ long long code_decrypt(string str_data)
 
 void game_code_enter()
 {
+	final_value = money * 15485863;
+    string final_code = code_encrypt(final_value);
+	cout << "Your gamecode is: " << final_code << endl << endl;
+	
 	cout << "enter the code here: ";
     cin >> input_code;
 	decrypted_value = code_decrypt(input_code);
@@ -857,7 +867,7 @@ void game_code_enter()
 int main()
 {
 	cout << unitbuf;
-	while (menu_type != 3)
+	while (true)
 	{
 		system ("cls");
 		switch (menu_type)
@@ -930,12 +940,5 @@ int main()
 		}
 	}
 	system ("cls");
-	final_value = money * 15485863;
-    string final_code = code_encrypt(final_value);
-	cout << "See you again!" << endl;
-	cout << "Your gamecode is: " << final_code << endl;
-	cout << "Press enter to leave";
-	cin.ignore(numeric_limits<streamsize>::max(), '\n');
-	getchar();
 	return 0;
 }

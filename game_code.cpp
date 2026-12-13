@@ -232,7 +232,7 @@ void plinko()
 }
 
 
-void patch()	// major update -> new game -> quality of life -> bugfix
+void patch()	// major update -> new game -> quality of life -> bugfix -> mini bugfix
 {
 		_sleep (500);
 		cout << "Patch 1.0.0.0: create the foundation of each game" << endl << endl;
@@ -827,7 +827,7 @@ string code_encrypt(long long num)
 		return "0";
 
 	result = "";
-	
+
     while (num > 0) 
     {
         result += ALPHABET[num % 62];

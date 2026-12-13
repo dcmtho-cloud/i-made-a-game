@@ -18,8 +18,9 @@
             cursor: text;
         }
         #output-box {
+            position: relative;
             border: 1px solid #ffffff;
-            padding: 12px;
+            padding: 12px 12px 32px 12px;
             flex-grow: 1;
             overflow-y: auto;
             white-space: pre;
@@ -54,10 +55,13 @@
             animation: blink 1s step-end infinite;
         }
         #version-badge {
-            margin-top: 5em;
+            position: sticky;
+            bottom: -24px;
+            float: right;
             color: #ffffff;
-            font-size: 16px;
+            font-size: 14px;
             user-select: none;
+            pointer-events: none;
         }
         @keyframes blink {
             50% { opacity: 0; }
@@ -67,8 +71,9 @@
 <body>
     <div id="output-box">
         <div id="terminal"></div><div id="input-area" style="display:none;"><input type="text" id="user-input" autocomplete="off" spellcheck="false"><span id="cursor"></span></div>
+        <!-- Change 3.0.1.1 anytime; the last number (32) increases on each update -->
+        <div id="version-badge">v3.0.1.1.32</div>
     </div>
-    <div id="version-badge">31</div>
 
     <script>
         const CACHE_BUSTER = Date.now();
@@ -176,7 +181,6 @@
         // Support Ctrl+V / Cmd+V from anywhere on the page, and auto-focus when typing keys
         document.addEventListener('keydown', function(e) {
             if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c') {
-                // Let browser copy selected text normally
                 return;
             }
             if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v') {
@@ -193,7 +197,7 @@
             }
         });
 
-        // Handle pasted text cleanly (strips newlines so multi-line pastes don't glitch width)
+        // Handle pasted text cleanly
         userInput.addEventListener('paste', function(e) {
             e.preventDefault();
             const pasted = (e.clipboardData || window.clipboardData).getData('text').replace(/[\r\n]+/g, '');

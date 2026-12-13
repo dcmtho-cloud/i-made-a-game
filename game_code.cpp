@@ -464,34 +464,34 @@ void code()
 	cout << "please enter the code: " << flush;
 	cin >> input;
 	if (input == code1)
-		{
-			money = money + reward;
-			cout << "code has been resister, you got " << reward <<" money" << endl;
-		}
+	{
+		money = money + reward;
+		cout << "code has been resister, you got " << reward <<" money" << endl;
+	}
 	else
+	{
+		if (input == easter_egg)
 		{
-			if (input == easter_egg)
-			{
-				cout << "never gonna give you up" << endl;
-				_sleep (1000);
-				cout << "never gonna let you down" << endl;
-				_sleep (1000);
-				cout << "never gonna run around" << endl;
-				_sleep (1000);
-				cout << "and desert you" << endl;
-				_sleep (750);
-				cout << "never gonna make you cry" << endl;
-				_sleep (1000);
-				cout << "never gonna say goodbye" << endl;
-				_sleep (1000);
-				cout << "never gonna tell a lie" << endl;
-				_sleep (1000);
-				cout << "and hurt you" << endl;
-				_sleep (750);
-			}	
-			else
-				cout << "the code is INVALID, pls try again next time" << endl;
-		}
+			cout << "never gonna give you up" << endl;
+			_sleep (1000);
+			cout << "never gonna let you down" << endl;
+			_sleep (1000);
+			cout << "never gonna run around" << endl;
+			_sleep (1000);
+			cout << "and desert you" << endl;
+			_sleep (750);
+			cout << "never gonna make you cry" << endl;
+			_sleep (1000);
+			cout << "never gonna say goodbye" << endl;
+			_sleep (1000);
+			cout << "never gonna tell a lie" << endl;
+			_sleep (1000);
+			cout << "and hurt you" << endl;
+			_sleep (750);
+		}	
+		else
+			cout << "the code is INVALID, pls try again next time" << endl;
+	}
 	_sleep (1500);
 }
 

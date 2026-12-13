@@ -69,7 +69,9 @@ WebCin web_cin;
 #define HANDLE int
 #define STD_OUTPUT_HANDLE 0
 #define GetStdHandle(x) 0
-#define SetConsoleCursorPosition(h, c) cout << "\033[" << ((c).Y + 1) << ";" << ((c).X + 1) << "H" << flush
+
+#define SetConsoleCursorPosition(h, c) ([&](){ cout.flush(); EM_ASM({ if (window.setCursor) window.setCursor($0, $1); }, (c).X, (c).Y); return 1; }())
+
 #define kbhit() 0
 #define _kbhit() 0
 #define clrscr() cout << "\033[2J\033[1;1H" << flush

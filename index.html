@@ -67,7 +67,7 @@
     <div id="output-box">
         <div id="terminal"></div><div id="input-area" style="display:none;"><input type="text" id="user-input" autocomplete="off" spellcheck="false"><span id="cursor"></span></div>
     </div>
-    <div id="version-badge">24</div>
+    <div id="version-badge">25</div>
 
     <script>
         const outputBox = document.getElementById('output-box');
@@ -86,6 +86,13 @@
             terminal.textContent = grid.map(row => row.join('')).join('\n');
             outputBox.scrollTop = outputBox.scrollHeight;
         }
+
+        // Direct cursor positioning called by SetConsoleCursorPosition in C++
+        window.setCursor = function(x, y) {
+            curCol = Math.max(0, x);
+            curRow = Math.max(0, y);
+            while (grid.length <= curRow) grid.push([]);
+        };
 
         function putCharInGrid(ch) {
             if (ch === '\r') {
@@ -136,14 +143,6 @@
                             grid = [[]];
                             curRow = 0;
                             curCol = 0;
-                        } else {
-                            // Parse \033[Y;XH cursor position command
-                            const match = escBuffer.match(/^\x1b\[(\d+);(\d+)H$/);
-                            if (match) {
-                                curRow = Math.max(0, parseInt(match[1], 10) - 1);
-                                curCol = Math.max(0, parseInt(match[2], 10) - 1);
-                                while (grid.length <= curRow) grid.push([]);
-                            }
                         }
                         escBuffer = '';
                     } else if (escBuffer.length > 12) {

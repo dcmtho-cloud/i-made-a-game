@@ -499,7 +499,7 @@ function updateMemoryViews() {
   HEAP32 = new Int32Array(b);
   HEAPU32 = new Uint32Array(b);
   
-  
+  HEAPF64 = new Float64Array(b);
   HEAP64 = new BigInt64Array(b);
   
 }
@@ -927,6 +927,54 @@ async function createWasm() {
         stringToUTF8(winterName, dst_name, TZNAME_MAX + 1);
         stringToUTF8(summerName, std_name, TZNAME_MAX + 1);
       }
+    };
+  /** @type {function(?, ?): boolean} */
+  var hasOwn = Object.hasOwn;
+  /** not-@type {!BigInt64Array} */
+  var HEAP64;
+  /** @type {!Float64Array} */
+  var HEAPF64;
+  const STACK_ALIGN = 16;
+  var readEmAsmArgsArray = [];
+  var readEmAsmArgs = (sigPtr, buf) => {
+      // Nobody should have mutated _readEmAsmArgsArray underneath us to be something else than an array.
+      assert(Array.isArray(readEmAsmArgsArray));
+      // The input buffer is allocated on the stack, so it must be stack-aligned.
+      assert(buf % STACK_ALIGN == 0);
+      readEmAsmArgsArray.length = 0;
+      var ch;
+      // Most arguments are i32s, so shift the buffer pointer so it is a plain
+      // index into HEAP32.
+      while (ch = HEAPU8[sigPtr++]) {
+        var chr = String.fromCharCode(ch);
+        var validChars = ['d', 'f', 'i', 'p'];
+        // In WASM_BIGINT mode we support passing i64 values as bigint.
+        validChars.push('j');
+        assert(validChars.includes(chr), `Invalid character ${ch}("${chr}") in readEmAsmArgs! Use only [${validChars}], and do not specify "v" for void return argument.`);
+        // Floats are always passed as doubles, so all types except for 'i'
+        // are 8 bytes and require alignment.
+        var wide = (ch != 105);
+        wide &= (ch != 112);
+        buf += wide && (buf % 8) ? 4 : 0;
+        readEmAsmArgsArray.push(
+          // Special case for pointers under wasm64 or CAN_ADDRESS_2GB mode.
+          ch == 112 ? HEAPU32[((buf)>>2)] :
+          ch == 106 ? HEAP64[((buf)>>3)] :
+          ch == 105 ?
+            HEAP32[((buf)>>2)] :
+            HEAPF64[((buf)>>3)]
+        );
+        buf += wide ? 8 : 4;
+      }
+      return readEmAsmArgsArray;
+    };
+  var runEmAsmFunction = (code, sigPtr, argbuf) => {
+      var args = readEmAsmArgs(sigPtr, argbuf);
+      assert(hasOwn(ASM_CONSTS, code), `No EM_ASM constant found at address ${code}.  The loaded WebAssembly file is likely out of sync with the generated JavaScript.`);
+      return ASM_CONSTS[code](...args);
+    };
+  var _emscripten_asm_const_int = (code, sigPtr, argbuf) => {
+      return runEmAsmFunction(code, sigPtr, argbuf);
     };
   var _emscripten_date_now = () => Date.now();
   var abortOnCannotGrowMemory = (requestedSize) => {
@@ -4057,8 +4105,6 @@ var FS_createPreloadedFile = (parent, name, url, canRead = undefined, canWrite =
       },
   };
   const AT_FDCWD = -100;
-  /** not-@type {!BigInt64Array} */
-  var HEAP64;
   var SYSCALLS = {
   currentUmask:18,
   calculateAt(dirfd, path, allowEmpty = false) {
@@ -4780,7 +4826,7 @@ if (Module['printErr']) err = Module['printErr'];
   'inetNtop4',
   'inetPton6',
   'inetNtop6',
-  'readEmAsmArgs',
+  'runMainThreadEmAsm',
   'jstoi_q',
   'autoResumeAudioContext',
   'getDynCaller',
@@ -4795,7 +4841,6 @@ if (Module['printErr']) err = Module['printErr'];
   'addOnPreMain',
   'addOnExit',
   'STACK_SIZE',
-  'STACK_ALIGN',
   'POINTER_SIZE',
   'ASSERTIONS',
   'ccall',
@@ -4955,6 +5000,8 @@ missingLibrarySymbols.forEach(missingLibrarySymbol)
   'strError',
   'warnOnce',
   'readEmAsmArgsArray',
+  'readEmAsmArgs',
+  'runEmAsmFunction',
   'getExecutableName',
   'dynCallLegacy',
   'dynCall',
@@ -4972,6 +5019,7 @@ missingLibrarySymbols.forEach(missingLibrarySymbol)
   'removeRunDependency',
   'addOnPreRun',
   'addOnPostRun',
+  'STACK_ALIGN',
   'freeTableIndexes',
   'functionsInTableMap',
   'addFunction',
@@ -5175,6 +5223,11 @@ function checkIncomingModuleAPI() {
   ignoredModuleProp('wasmMemory');
   ignoredModuleProp('wasmBinary');
 }
+var ASM_CONSTS = {
+  88106: ($0, $1) => { if (window.setCursor) window.setCursor($0, $1); },  
+ 88158: ($0, $1) => { if (window.setCursor) window.setCursor($0, $1); },  
+ 88210: ($0, $1) => { if (window.setCursor) window.setCursor($0, $1); }
+};
 function __asyncjs__js_get_input() { return Asyncify.handleAsync(async () => { return await window.getConsoleLine(); }); }
 
 // Imports from the Wasm binary.
@@ -5307,6 +5360,8 @@ var wasmImports = {
   _abort_js: __abort_js,
   /** @export */
   _tzset_js: __tzset_js,
+  /** @export */
+  emscripten_asm_const_int: _emscripten_asm_const_int,
   /** @export */
   emscripten_date_now: _emscripten_date_now,
   /** @export */

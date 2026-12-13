@@ -8,6 +8,7 @@
 #include <iomanip>
 #include <unistd.h>
 #include <sstream>
+#include <limits>
 #include <emscripten.h>
 
 using namespace std;
@@ -15,6 +16,13 @@ using namespace std;
 EM_ASYNC_JS(char*, js_get_input, (), {
     return await window.getConsoleLine();
 });
+
+int web_getchar() {
+    cout.flush();
+    char* str = js_get_input();
+    free(str);
+    return '\n';
+}
 
 struct WebCin {
     istringstream line_stream;
@@ -26,7 +34,8 @@ struct WebCin {
     }
 
     void ignore(streamsize count = 1, int delim = '\n') {
-        line_stream.ignore(count, delim);
+        line_stream.clear();
+        line_stream.str("");
     }
 
     explicit operator bool() const {
@@ -41,6 +50,7 @@ struct WebCin {
     WebCin& operator>>(T& val) {
         fail_flag = false;
         if (!(line_stream >> val)) {
+            cout.flush();
             char* str = js_get_input();
             string s(str);
             free(str);
@@ -55,13 +65,13 @@ struct WebCin {
 };
 
 istream& web_getline(WebCin& wc, string& str) {
+    cout.flush();
     char* s = js_get_input();
     str = string(s);
     free(s);
     return wc.line_stream;
 }
 #define getline(in, str) web_getline(in, str)
-
 
 WebCin web_cin;
 #define cin web_cin
@@ -77,8 +87,9 @@ WebCin web_cin;
 #define clrscr() cout << "\033[2J\033[1;1H" << flush
 #define _sleep(ms) emscripten_sleep(ms)
 #define Sleep(ms) emscripten_sleep(ms)
-#define getch() web_cin.operator>>(*(new string()))
-#define _getch() web_cin.operator>>(*(new string()))
+#define getch() web_getchar()
+#define _getch() web_getchar()
+#define getchar() web_getchar()
 #define system(cmd) cout << "\033[2J\033[1;1H" << flush
 
 struct COORD { int X; int Y; };
@@ -146,9 +157,9 @@ void plinko()
 			system ("cls");
 			money = money - 10;
 			cout << "your balance: " << money << endl;
-			cout << "                                                           .        .       ." << endl;
+			cout << "                                                            .       .       ." << endl;
 			cout << "                                                        .       .       .       ." << endl;
-			cout << "                                                    .      .        .       .       ." << endl;
+			cout << "                                                    .       .       .       .       ." << endl;
 			cout << "                                                .       .       .       .       .       ." << endl;
 			cout << "                                            .       .       .       .       .       .       ." << endl;
 			cout << "                                        .       .       .       .       .       .       .       ." << endl;

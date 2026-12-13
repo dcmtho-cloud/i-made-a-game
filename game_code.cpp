@@ -8,43 +8,76 @@
 #include <iomanip>
 #include <unistd.h>
 #include <sstream>
+#include <emscripten.h>
 
 using namespace std;
-
-#define HANDLE int
-#define STD_OUTPUT_HANDLE 0
-#define GetStdHandle(x) 0
-#define SetConsoleCursorPosition(h, c) cout << "\033[" << ((c).Y + 1) << ";" << ((c).X + 1) << "H"
-
-//#define _sleep(ms) usleep((ms) * 1000)
-//#define system(cmd) cout << "\033[2J\033[1;1H" << flush
-
-//#define getch() cin.get()
-//#define _getch() cin.get()
-#define kbhit() 0
-#define _kbhit() 0
-#define clrscr() cout << "\033[2J\033[1;1H"
-
-#include <emscripten.h>
-#include <unistd.h>
 
 EM_ASYNC_JS(char*, js_get_input, (), {
     return await window.getConsoleLine();
 });
 
-string web_input() {
-    char* str = js_get_input();
-    string res(str);
-    free(str);
-    return res;
-}
+struct WebCin {
+    istringstream line_stream;
+    bool fail_flag = false;
 
+    void clear() {
+        fail_flag = false;
+        line_stream.clear();
+    }
+
+    void ignore(streamsize count = 1, int delim = '\n') {
+        line_stream.ignore(count, delim);
+    }
+
+    explicit operator bool() const {
+        return !fail_flag;
+    }
+
+    bool operator!() const {
+        return fail_flag;
+    }
+
+    template <typename T>
+    WebCin& operator>>(T& val) {
+        fail_flag = false;
+        if (!(line_stream >> val)) {
+            char* str = js_get_input();
+            string s(str);
+            free(str);
+            line_stream.clear();
+            line_stream.str(s);
+            if (!(line_stream >> val)) {
+                fail_flag = true;
+            }
+        }
+        return *this;
+    }
+};
+
+istream& web_getline(WebCin& wc, string& str) {
+    char* s = js_get_input();
+    str = string(s);
+    free(s);
+    return wc.line_stream;
+}
+#define getline(in, str) web_getline(in, str)
+
+
+WebCin web_cin;
+#define cin web_cin
+
+#define HANDLE int
+#define STD_OUTPUT_HANDLE 0
+#define GetStdHandle(x) 0
+#define SetConsoleCursorPosition(h, c)
+#define kbhit() 0
+#define _kbhit() 0
+#define clrscr() cout << "\033[2J\033[1;1H" << flush
 #define _sleep(ms) emscripten_sleep(ms)
 #define Sleep(ms) emscripten_sleep(ms)
-#define getch() web_input()
-#define _getch() web_input()
+#define getch() web_cin.operator>>(*(new string()))
+#define _getch() web_cin.operator>>(*(new string()))
 #define system(cmd) cout << "\033[2J\033[1;1H" << flush
-
 
 struct COORD { int X; int Y; };
 
@@ -378,7 +411,7 @@ void menu_()
 		cout << "balance: " << money << endl;
 		cout << "what do you want do do?" << endl;
 		cout << "gamecode / code / rule / patch / slot_machine / roulette / guess_number / crate / paper_scissor_rock / plinko / leave" << endl;
-		menu = web_input();
+		cin >> menu;
 		if (menu == "code")
 			menu_type = 0;
 		else if (menu == "slot_machine")
@@ -410,7 +443,7 @@ void menu_()
 void code()
 {
 	cout << "please enter the code: " << flush;
-	input = web_input();
+	cin >> input;
 	if (input == code1)
 		{
 			money = money + reward;

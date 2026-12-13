@@ -57,13 +57,12 @@
         const inputArea = document.getElementById('input-area');
         const userInput = document.getElementById('user-input');
         let resolveInput = null;
+        let isWaiting = false;
 
-        // Tự động co giãn chiều rộng ô nhập
         userInput.addEventListener('input', function() {
             this.style.width = Math.max(1, this.value.length) + 'ch';
         });
 
-        // Gửi dữ liệu khi bấm Enter
         userInput.addEventListener('keydown', function(e) {
             if (e.key === 'Enter' && resolveInput) {
                 e.preventDefault();
@@ -75,11 +74,11 @@
                 
                 const done = resolveInput;
                 resolveInput = null;
+                isWaiting = false;
                 done(val);
             }
         });
 
-        // Hàm chờ nhập liệu bất đồng bộ (không làm treo trình duyệt)
         function waitForConsoleInput() {
             return new Promise(resolve => {
                 inputArea.style.display = 'inline';
@@ -89,20 +88,21 @@
             });
         }
 
-        // Kết nối với Emscripten thông qua cơ chế ASYNCIFY chuẩn
         var Module = {
             print: function(text) {
                 terminal.textContent += text + '\n';
                 window.scrollTo(0, document.body.scrollHeight);
             },
             printErr: function(text) {
-                terminal.textContent += text + '\n';
+                // Ẩn các cảnh báo hệ thống không cần thiết
+                if (!text.includes('Aborted')) terminal.textContent += text + '\n';
             },
             preRun: [function() {
                 let buffer = [];
-                // Dùng Asyncify.handleAsync để tạm dừng C++ đúng cách mà không gây vòng lặp vô tận
                 FS.init(function() {
                     if (buffer.length > 0) return buffer.shift();
+                    if (isWaiting) return null; // Tránh gọi chồng Asyncify gây lỗi invalid state: 1
+                    isWaiting = true;
                     return Asyncify.handleAsync(async () => {
                         const line = await waitForConsoleInput();
                         for (let i = 0; i < line.length; i++) {

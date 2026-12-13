@@ -45,13 +45,10 @@
             animation: blink 1s step-end infinite;
         }
         #version-badge {
-            position: fixed;
-            bottom: 8px;
-            right: 12px;
+            margin-top: 5em;
             color: #555555;
-            font-size: 13px;
+            font-size: 14px;
             user-select: none;
-            pointer-events: none;
         }
         @keyframes blink {
             50% { opacity: 0; }
@@ -59,8 +56,10 @@
     </style>
 </head>
 <body onclick="document.getElementById('user-input').focus()">
-    <div id="terminal"></div><div id="input-area" style="display:none;"><input type="text" id="user-input" autocomplete="off" spellcheck="false"><span id="cursor"></span></div>
-    <div id="version-badge">1</div>
+    <div>
+        <div id="terminal"></div><div id="input-area" style="display:none;"><input type="text" id="user-input" autocomplete="off" spellcheck="false"><span id="cursor"></span></div>
+    </div>
+    <div id="version-badge">2</div>
 
     <script>
         const terminal = document.getElementById('terminal');

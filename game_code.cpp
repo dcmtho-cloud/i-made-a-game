@@ -17,7 +17,7 @@ using namespace std;
 #define SetConsoleCursorPosition(h, c) cout << "\033[" << ((c).Y + 1) << ";" << ((c).X + 1) << "H"
 
 //#define _sleep(ms) usleep((ms) * 1000)
-#define system(cmd)
+//#define system(cmd) cout << "\033[2J\033[1;1H" << flush
 
 //#define getch() cin.get()
 //#define _getch() cin.get()
@@ -43,7 +43,7 @@ string web_input() {
 #define Sleep(ms) emscripten_sleep(ms)
 #define getch() web_input()
 #define _getch() web_input()
-#define system(cmd)
+#define system(cmd) cout << "\033[2J\033[1;1H" << flush
 
 
 struct COORD { int X; int Y; };

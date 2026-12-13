@@ -66,7 +66,7 @@
     <div id="output-box">
         <div id="terminal"></div><div id="input-area" style="display:none;"><input type="text" id="user-input" autocomplete="off" spellcheck="false"><span id="cursor"></span></div>
     </div>
-    <div id="version-badge">14</div>
+    <div id="version-badge">15</div>
 
     <script>
         const outputBox = document.getElementById('output-box');
@@ -74,6 +74,7 @@
         const inputArea = document.getElementById('input-area');
         const userInput = document.getElementById('user-input');
         let resolveInput = null;
+        let lineBuf = '';
 
         window.onerror = function(msg) {
             terminal.textContent += '\n[JS Error]: ' + msg + '\n';
@@ -91,6 +92,15 @@
             return ptr;
         }
 
+        function writeText(str) {
+            terminal.textContent += str;
+            if (terminal.textContent.includes('\x1b[2J')) {
+                const parts = terminal.textContent.split('\x1b[2J');
+                terminal.textContent = parts[parts.length - 1].replace(/^\x1b\[1;1H/, '');
+            }
+            outputBox.scrollTop = outputBox.scrollHeight;
+        }
+
         userInput.addEventListener('input', function() {
             this.style.width = Math.max(1, this.value.length) + 'ch';
         });
@@ -99,7 +109,7 @@
             if (e.key === 'Enter' && resolveInput) {
                 e.preventDefault();
                 const val = this.value;
-                terminal.textContent += val + '\n';
+                writeText(val + '\n');
                 this.value = '';
                 this.style.width = '1ch';
                 inputArea.style.display = 'none';
@@ -121,16 +131,17 @@
 
         var Module = {
             print: function(text) {
-                if (text.includes('\x1b[2J')) {
-                    terminal.textContent = text.replace(/\x1b\[2J(\x1b\[1;1H)?/g, '') + '\n';
-                } else {
-                    terminal.textContent += text + '\n';
-                }
-                outputBox.scrollTop = outputBox.scrollHeight;
+                writeText(text + '\n');
             },
-            printErr: function(text) {
-                terminal.textContent += text + '\n';
-            }
+            printErr: function(text) {},
+            preRun: [function() {
+                // Flush every single character immediately so prompts without \n show up right away
+                TTY.default_tty_ops.put_char = function(tty, val) {
+                    if (val !== null) {
+                        writeText(String.fromCharCode(val));
+                    }
+                };
+            }]
         };
     </script>
     <script async type="text/javascript" src="index.js"></script>

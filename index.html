@@ -25,6 +25,7 @@
             white-space: pre;
             word-wrap: normal;
             overflow-x: auto;
+            user-select: text;
         }
         #terminal {
             display: inline;
@@ -63,12 +64,11 @@
         }
     </style>
 </head>
-<body onclick="document.getElementById('user-input').focus()">
+<body>
     <div id="output-box">
         <div id="terminal"></div><div id="input-area" style="display:none;"><input type="text" id="user-input" autocomplete="off" spellcheck="false"><span id="cursor"></span></div>
     </div>
-    <!-- You can freely edit or delete this number anytime without affecting anything -->
-    <div id="version-badge">30</div>
+    <div id="version-badge">31</div>
 
     <script>
         const CACHE_BUSTER = Date.now();
@@ -157,8 +157,51 @@
             renderGrid();
         }
 
-        userInput.addEventListener('input', function() {
-            this.style.width = Math.max(1, this.value.length) + 'ch';
+        function syncInputWidth() {
+            userInput.style.width = Math.max(1, userInput.value.length) + 'ch';
+        }
+
+        userInput.addEventListener('input', syncInputWidth);
+
+        // Only focus input when clicking (not when dragging to select text for Ctrl+C)
+        document.body.addEventListener('mouseup', function() {
+            const selection = window.getSelection();
+            if (!selection || selection.toString().length === 0) {
+                if (inputArea.style.display !== 'none') {
+                    userInput.focus();
+                }
+            }
+        });
+
+        // Support Ctrl+V / Cmd+V from anywhere on the page, and auto-focus when typing keys
+        document.addEventListener('keydown', function(e) {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c') {
+                // Let browser copy selected text normally
+                return;
+            }
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v') {
+                if (inputArea.style.display !== 'none') {
+                    userInput.focus();
+                }
+                return;
+            }
+            if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.length === 1) {
+                if (inputArea.style.display !== 'none' && document.activeElement !== userInput) {
+                    window.getSelection().removeAllRanges();
+                    userInput.focus();
+                }
+            }
+        });
+
+        // Handle pasted text cleanly (strips newlines so multi-line pastes don't glitch width)
+        userInput.addEventListener('paste', function(e) {
+            e.preventDefault();
+            const pasted = (e.clipboardData || window.clipboardData).getData('text').replace(/[\r\n]+/g, '');
+            const start = this.selectionStart;
+            const end = this.selectionEnd;
+            this.value = this.value.slice(0, start) + pasted + this.value.slice(end);
+            this.selectionStart = this.selectionEnd = start + pasted.length;
+            syncInputWidth();
         });
 
         userInput.addEventListener('keydown', function(e) {
@@ -202,7 +245,6 @@
             }]
         };
 
-        // Dynamically load index.js with a fresh timestamp so it never uses stale cache
         const script = document.createElement('script');
         script.async = true;
         script.src = 'index.js?v=' + CACHE_BUSTER;

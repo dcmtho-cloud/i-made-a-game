@@ -285,7 +285,7 @@ void patch()	// major update -> new game -> quality of life -> bugfix -> mini bu
 		cout << "- Delete menu: leave" << endl;
 		cout << "- Added current gamecode to gamecode mode" << endl;
 		cout << "- Fix bug: the code 'press enter to continue' automatically got skipped" << endl;
-		cout << "- fixed plinko animation" << endl;
+		cout << "- fixed plinko animation" << endl << endl;
 
 		_sleep (500);
 		cout << "Patch 3.0.2.2:" << endl;

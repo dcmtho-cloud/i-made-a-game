@@ -515,7 +515,7 @@ void rule()
 		cout << "- But if you lose, you lose 10 money" << endl;
 		_sleep (500);
 	}
-	if (rule_game_name == "roulette")
+	else if (rule_game_name == "roulette")
 	{	cout << "This is the rule for: Roulette" << endl;
 		_sleep (500);
 		cout << "- Cost: your bet" << endl;
@@ -527,7 +527,7 @@ void rule()
 		cout << "- But if you lose, you lose all of your bet" << endl;
 		_sleep (500);
 	}
-	if (rule_game_name == "guess_number")
+	else if (rule_game_name == "guess_number")
 	{
 		cout << "This is the rule for: Guess the number" << endl;
 		_sleep (500);
@@ -542,7 +542,7 @@ void rule()
 		cout << "- But if you lose, you all of your bet" << endl;
 		_sleep (500);
 	}
-	if (rule_game_name == "crate")
+	else if (rule_game_name == "crate")
 	{
 		cout << "This is the rule for: crate" << endl;
 		_sleep (500);
@@ -557,7 +557,7 @@ void rule()
 		cout << "- But if you lose, you all of your bet" << endl;
 		_sleep (500);
 	}
-	if (rule_game_name == "paper_scissor_rock")
+	else if (rule_game_name == "paper_scissor_rock")
 	{
 		cout << "This is the rule for: paper scissor rock" << endl;
 		_sleep (500);
@@ -574,7 +574,7 @@ void rule()
 		cout << "- But if you lose, you all of your bet" << endl;
 		_sleep (500);
 	}
-	if (rule_game_name == "plinko")
+	else if (rule_game_name == "plinko")
 	{
 		cout << "This is the rule for: Plinko" << endl;
 		_sleep (500);
@@ -589,6 +589,8 @@ void rule()
 		cout << "- But if your ball land on 0.5x, you lose 5 money" << endl;
 		_sleep (500);
 	}
+	else
+		cout << "That gamemode does not exist yet!" << endl;
 	cout << "Press enter to continue";
 	cin.ignore(numeric_limits<streamsize>::max(), '\n');
 	getchar();		
@@ -921,7 +923,7 @@ int main()
     			menu_type = 6;
     			break;
 			default:
-				cout << "this instance does not exist, try again" << endl;
+				cout << "That mode does not exist, try again" << endl;
 				menu_type = 6;
 				cout << "Press enter to continue";
 				cin.ignore(numeric_limits<streamsize>::max(), '\n');

@@ -55,9 +55,9 @@
             animation: blink 1s step-end infinite;
         }
         #version-badge {
-            position: sticky;
-            top: 0;
-            float: right;
+            position: absolute;
+            top: 12px;
+            right: 12px;
             color: #ffffff;
             font-size: 14px;
             user-select: none;
@@ -69,11 +69,7 @@
     </style>
 </head>
 <body>
-    <div id="output-box">
-        <!-- Change 3.0.1.1 anytime; the last number auto-increases if you use the perl command -->
-        <div id="version-badge">v3.0.1.1.34</div>
-        <div id="terminal"></div><div id="input-area" style="display:none;"><input type="text" id="user-input" autocomplete="off" spellcheck="false"><span id="cursor"></span></div>
-    </div>
+    <div id="output-box"><div id="terminal"></div><div id="input-area" style="display:none;"><input type="text" id="user-input" autocomplete="off" spellcheck="false"><span id="cursor"></span></div><div id="version-badge">v3.0.1.1.36</div></div>
 
     <script>
         const CACHE_BUSTER = Date.now();

@@ -1,28 +1,31 @@
-#include <bits/stdc++.h>
+#include <iostream>
+#include <string>
+#include <vector>
+#include <cmath>
+#include <cstdlib>
+#include <ctime>
+#include <algorithm>
 #include <iomanip>
+#include <unistd.h>
+#include <sstream>
 
-#ifdef _WIN32
-    #include <conio.h>
-    #include <Windows.h>
-#else
-    #include <thread>
-    #include <chrono>
-    #include <utility>
+#define HANDLE int
+#define STD_OUTPUT_HANDLE 0
+#define GetStdHandle(x) 0
+#define SetConsoleCursorPosition(h, c) cout << "\033[" << ((c).Y + 1) << ";" << ((c).X + 1) << "H"
 
-    #define COORD std::pair<short, short>
-    #define X first
-    #define Y second
+#define _sleep(ms) usleep((ms) * 1000)
+#define system(cmd)
 
-    #define _sleep(ms) std::this_thread::sleep_for(std::chrono::milliseconds(ms))
-    #define Sleep(ms) std::this_thread::sleep_for(std::chrono::milliseconds(ms))
-
-    #define STD_OUTPUT_HANDLE 0
-    #define GetStdHandle(x) nullptr
-    #define SetConsoleCursorPosition(h, pos) std::cout << "\033[" << ((pos).second + 1) << ";" << ((pos).first + 1) << "H" << std::flush
-    #define system(cmd) std::cout << "\033[2J\033[1;1H" << std::flush
-#endif
+#define getch() cin.get()
+#define _getch() cin.get()
+#define kbhit() 0
+#define _kbhit() 0
+#define clrscr() cout << "\033[2J\033[1;1H"
 
 using namespace std;
+
+struct COORD { int X; int Y; };
 
 // for gamecode
 const string ALPHABET = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -67,7 +70,7 @@ string option, m_option;
 int height = 0, column = 68;
 
 int direction;
-COORD toado = {0, 0};
+struct COORD toado = {0, 0};
 
 void plinko()
 {
@@ -149,7 +152,7 @@ void plinko()
 				mult = 0.5;
 			else
 				cout << "OH SHIT THIS AIN GOOD BRUH";
-			COORD toado = {0, 20};
+			toado = {0, 20};
 			SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), toado);
 			mult = mult * 10;
 			money = money + mult;
@@ -385,7 +388,7 @@ void menu_()
 
 void code()
 {
-	cout << "please enter the code: ";
+	cout << "please enter the code: " << flush;
 	cin >> input;
 	if (input == code1)
 		{

@@ -66,7 +66,7 @@
     <div id="output-box">
         <div id="terminal"></div><div id="input-area" style="display:none;"><input type="text" id="user-input" autocomplete="off" spellcheck="false"><span id="cursor"></span></div>
     </div>
-    <div id="version-badge">7</div>
+    <div id="version-badge">8</div>
 
     <script>
         const outputBox = document.getElementById('output-box');
@@ -93,7 +93,7 @@
                 for (let i = 0; i < val.length; i++) {
                     buffer.push(val.charCodeAt(i));
                 }
-                buffer.push(10); // '\n'
+                buffer.push(10);
                 lineFinished = true;
 
                 const done = resolveInput;
@@ -106,12 +106,10 @@
             preRun: [function() {
                 FS.init(
                     function() {
-                        if (buffer.length > 0) {
-                            return buffer.shift();
-                        }
+                        if (buffer.length > 0) return buffer.shift();
                         if (lineFinished) {
                             lineFinished = false;
-                            return null; // Tell C++ this read chunk is complete!
+                            return null;
                         }
                         return Asyncify.handleAsync(function() {
                             return new Promise(function(resolve) {

@@ -22,8 +22,9 @@
             padding: 12px;
             flex-grow: 1;
             overflow-y: auto;
-            white-space: pre-wrap;
-            word-wrap: break-word;
+            white-space: pre;
+            word-wrap: normal;
+            overflow-x: auto;
         }
         #terminal {
             display: inline;
@@ -66,7 +67,7 @@
     <div id="output-box">
         <div id="terminal"></div><div id="input-area" style="display:none;"><input type="text" id="user-input" autocomplete="off" spellcheck="false"><span id="cursor"></span></div>
     </div>
-    <div id="version-badge">23</div>
+    <div id="version-badge">24</div>
 
     <script>
         const outputBox = document.getElementById('output-box');
@@ -76,7 +77,33 @@
         let resolveInput = null;
         let escBuffer = '';
 
-        // Prevent Emscripten's fallback window.prompt() popup from EVER opening
+        // 2D CMD character buffer (rows x columns)
+        let grid = [[]];
+        let curRow = 0;
+        let curCol = 0;
+
+        function renderGrid() {
+            terminal.textContent = grid.map(row => row.join('')).join('\n');
+            outputBox.scrollTop = outputBox.scrollHeight;
+        }
+
+        function putCharInGrid(ch) {
+            if (ch === '\r') {
+                curCol = 0;
+                return;
+            }
+            if (ch === '\n') {
+                curRow++;
+                curCol = 0;
+                while (grid.length <= curRow) grid.push([]);
+                return;
+            }
+            while (grid.length <= curRow) grid.push([]);
+            while (grid[curRow].length < curCol) grid[curRow].push(' ');
+            grid[curRow][curCol] = ch;
+            curCol++;
+        }
+
         window.prompt = function() {
             return "\n";
         };
@@ -106,18 +133,27 @@
                     escBuffer += ch;
                     if (/[a-zA-Z]/.test(ch)) {
                         if (escBuffer === '\x1b[2J') {
-                            terminal.textContent = '';
+                            grid = [[]];
+                            curRow = 0;
+                            curCol = 0;
+                        } else {
+                            // Parse \033[Y;XH cursor position command
+                            const match = escBuffer.match(/^\x1b\[(\d+);(\d+)H$/);
+                            if (match) {
+                                curRow = Math.max(0, parseInt(match[1], 10) - 1);
+                                curCol = Math.max(0, parseInt(match[2], 10) - 1);
+                                while (grid.length <= curRow) grid.push([]);
+                            }
                         }
                         escBuffer = '';
-                    } else if (escBuffer.length > 10) {
-                        terminal.textContent += escBuffer.replace(/\x1b/g, '');
+                    } else if (escBuffer.length > 12) {
                         escBuffer = '';
                     }
                 } else {
-                    terminal.textContent += ch;
+                    putCharInGrid(ch);
                 }
             }
-            outputBox.scrollTop = outputBox.scrollHeight;
+            renderGrid();
         }
 
         userInput.addEventListener('input', function() {

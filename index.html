@@ -57,7 +57,7 @@
         const inputArea = document.getElementById('input-area');
         const userInput = document.getElementById('user-input');
         let resolveInput = null;
-        let isWaiting = false;
+        let buffer = [];
 
         userInput.addEventListener('input', function() {
             this.style.width = Math.max(1, this.value.length) + 'ch';
@@ -72,46 +72,47 @@
                 this.style.width = '1ch';
                 inputArea.style.display = 'none';
                 
+                for (let i = 0; i < val.length; i++) {
+                    buffer.push(val.charCodeAt(i));
+                }
+                buffer.push(10); // Phím Enter (\n)
+
                 const done = resolveInput;
                 resolveInput = null;
-                isWaiting = false;
-                done(val);
+                done(buffer.shift());
             }
         });
 
-        function waitForConsoleInput() {
-            return new Promise(resolve => {
-                inputArea.style.display = 'inline';
-                userInput.focus();
-                window.scrollTo(0, document.body.scrollHeight);
-                resolveInput = resolve;
-            });
-        }
-
         var Module = {
-            print: function(text) {
-                terminal.textContent += text + '\n';
-                window.scrollTo(0, document.body.scrollHeight);
-            },
-            printErr: function(text) {
-                // Ẩn các cảnh báo hệ thống không cần thiết
-                if (!text.includes('Aborted')) terminal.textContent += text + '\n';
-            },
             preRun: [function() {
-                let buffer = [];
-                FS.init(function() {
-                    if (buffer.length > 0) return buffer.shift();
-                    if (isWaiting) return null; // Tránh gọi chồng Asyncify gây lỗi invalid state: 1
-                    isWaiting = true;
-                    return Asyncify.handleAsync(async () => {
-                        const line = await waitForConsoleInput();
-                        for (let i = 0; i < line.length; i++) {
-                            buffer.push(line.charCodeAt(i));
+                // Ghi đè cả stdin (nhập) và stdout (xuất từng chữ kể cả không có \n)
+                FS.init(
+                    // 1. Hàm đọc bàn phím (stdin)
+                    function() {
+                        if (buffer.length > 0) return buffer.shift();
+                        return Asyncify.handleAsync(function() {
+                            return new Promise(function(resolve) {
+                                inputArea.style.display = 'inline';
+                                userInput.focus();
+                                window.scrollTo(0, document.body.scrollHeight);
+                                resolveInput = resolve;
+                            });
+                        });
+                    },
+                    // 2. Hàm in từng ký tự ra màn hình ngay lập tức (stdout)
+                    function(charCode) {
+                        if (charCode !== null && charCode !== 0) {
+                            // Xóa màn hình nếu gặp mã ANSI xóa màn hình (\033[2J)
+                            terminal.textContent += String.fromCharCode(charCode);
+                            if (terminal.textContent.endsWith('\x1b[2J\x1b[1;1H')) {
+                                terminal.textContent = '';
+                            }
+                            window.scrollTo(0, document.body.scrollHeight);
                         }
-                        buffer.push(10);
-                        return buffer.shift();
-                    });
-                });
+                    },
+                    // 3. Hàm in lỗi (stderr) - bỏ qua cảnh báo hệ thống
+                    function(charCode) {}
+                );
             }]
         };
     </script>

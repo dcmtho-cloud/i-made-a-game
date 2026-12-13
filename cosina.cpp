@@ -1,7 +1,27 @@
 #include <bits/stdc++.h>
-#include <conio.h>
-#include <Windows.h>
 #include <iomanip>
+
+#ifdef _WIN32
+    #include <conio.h>
+    #include <Windows.h>
+#else
+    #include <thread>
+    #include <chrono>
+    #include <utility>
+
+    #define COORD std::pair<short, short>
+    #define X first
+    #define Y second
+
+    #define _sleep(ms) std::this_thread::sleep_for(std::chrono::milliseconds(ms))
+    #define Sleep(ms) std::this_thread::sleep_for(std::chrono::milliseconds(ms))
+
+    #define STD_OUTPUT_HANDLE 0
+    #define GetStdHandle(x) nullptr
+    #define SetConsoleCursorPosition(h, pos) std::cout << "\033[" << ((pos).second + 1) << ";" << ((pos).first + 1) << "H" << std::flush
+    #define system(cmd) std::cout << "\033[2J\033[1;1H" << std::flush
+#endif
+
 using namespace std;
 
 // for gamecode
@@ -189,6 +209,10 @@ void patch()	// mayjor update -> new game -> quality of life -> bugfix
 		cout << "- Fix bug solflock in slot machine" << endl;
 		cout << "- Fix bug gamecode doesn't shows up when leaving" << endl << endl;
 		
+		_sleep (500);
+		cout << "Patch 3.0.0.0:" << endl;
+		cout << "- Added compatibility to linux users" << endl;
+		
 	cout << "Press enter to continue";
 	cin.ignore(numeric_limits<streamsize>::max(), '\n');
 	getchar();		
@@ -366,7 +390,7 @@ void code()
 	if (input == code1)
 		{
 			money = money + reward;
-			cout << "code has been resister, you got " << reward <<" dolar" << endl;
+			cout << "code has been resister, you got " << reward <<" money" << endl;
 		}
 	else
 		{
@@ -764,8 +788,6 @@ int main()
 {
 	while (menu_type != 3)
 	{
-		HWND console = GetConsoleWindow();
-    	ShowWindow(console, SW_MAXIMIZE);
 		system ("cls");
 		switch (menu_type)
 		{

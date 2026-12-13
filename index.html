@@ -66,7 +66,7 @@
     <div id="output-box">
         <div id="terminal"></div><div id="input-area" style="display:none;"><input type="text" id="user-input" autocomplete="off" spellcheck="false"><span id="cursor"></span></div>
     </div>
-    <div id="version-badge">21</div>
+    <div id="version-badge">22</div>
 
     <script>
         const outputBox = document.getElementById('output-box');
@@ -74,6 +74,7 @@
         const inputArea = document.getElementById('input-area');
         const userInput = document.getElementById('user-input');
         let resolveInput = null;
+        let escBuffer = '';
 
         window.onerror = function(msg) {
             terminal.textContent += '\n[JS Error]: ' + msg + '\n';
@@ -92,17 +93,27 @@
         }
 
         function writeText(str) {
-            terminal.textContent += str;
-            // Clear screen if \033[2J appears
-            if (terminal.textContent.includes('\x1b[2J')) {
-                const parts = terminal.textContent.split('\x1b[2J');
-                terminal.textContent = parts[parts.length - 1];
+            for (let i = 0; i < str.length; i++) {
+                const ch = str[i];
+                if (ch === '\x1b') {
+                    escBuffer = '\x1b';
+                } else if (escBuffer.length > 0) {
+                    escBuffer += ch;
+                    // Check if the full ANSI sequence has finished (ends with a letter)
+                    if (/[a-zA-Z]/.test(ch)) {
+                        if (escBuffer === '\x1b[2J') {
+                            terminal.textContent = '';
+                        }
+                        escBuffer = '';
+                    } else if (escBuffer.length > 10) {
+                        // Safety flush if not a valid escape sequence
+                        terminal.textContent += escBuffer.replace(/\x1b/g, '');
+                        escBuffer = '';
+                    }
+                } else {
+                    terminal.textContent += ch;
+                }
             }
-            // Strip ALL remaining ANSI codes (with or without the leading \x1b byte)
-            terminal.textContent = terminal.textContent
-                .replace(/\x1b\[[0-9;]*[a-zA-Z]/g, '')
-                .replace(/\x1b/g, '')
-                .replace(/\[1;1H/g, '');
             outputBox.scrollTop = outputBox.scrollHeight;
         }
 

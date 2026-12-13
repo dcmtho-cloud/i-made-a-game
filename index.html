@@ -66,7 +66,7 @@
     <div id="output-box">
         <div id="terminal"></div><div id="input-area" style="display:none;"><input type="text" id="user-input" autocomplete="off" spellcheck="false"><span id="cursor"></span></div>
     </div>
-    <div id="version-badge">9</div>
+    <div id="version-badge">12</div>
 
     <script>
         const outputBox = document.getElementById('output-box');
@@ -74,8 +74,23 @@
         const inputArea = document.getElementById('input-area');
         const userInput = document.getElementById('user-input');
         let resolveInput = null;
-        let buffer = [];
-        let lineFinished = false;
+
+        // Show any JS errors directly in the console so it never freezes silently
+        window.onerror = function(msg) {
+            terminal.textContent += '\n[JS Error]: ' + msg + '\n';
+        };
+
+        function allocUTF8(str) {
+            if (typeof Module !== 'undefined' && Module.stringToNewUTF8) {
+                return Module.stringToNewUTF8(str);
+            }
+            const encoder = new TextEncoder();
+            const bytes = encoder.encode(str);
+            const ptr = Module._malloc(bytes.length + 1);
+            Module.HEAPU8.set(bytes, ptr);
+            Module.HEAPU8[ptr + bytes.length] = 0;
+            return ptr;
+        }
 
         userInput.addEventListener('input', function() {
             this.style.width = Math.max(1, this.value.length) + 'ch';
@@ -89,18 +104,21 @@
                 this.value = '';
                 this.style.width = '1ch';
                 inputArea.style.display = 'none';
-                
-                for (let i = 0; i < val.length; i++) {
-                    buffer.push(val.charCodeAt(i));
-                }
-                buffer.push(10);
-                lineFinished = true;
 
                 const done = resolveInput;
                 resolveInput = null;
-                done(buffer.shift());
+                done(allocUTF8(val));
             }
         });
+
+        window.getConsoleLine = function() {
+            return new Promise(function(resolve) {
+                inputArea.style.display = 'inline';
+                userInput.focus();
+                outputBox.scrollTop = outputBox.scrollHeight;
+                resolveInput = resolve;
+            });
+        };
 
         var Module = {
             print: function(text) {
@@ -111,29 +129,9 @@
                 }
                 outputBox.scrollTop = outputBox.scrollHeight;
             },
-            printErr: function(text) {},
-            preRun: [function() {
-                // Leave stdout & stderr as null so Emscripten keeps line-buffering active!
-                FS.init(
-                    function() {
-                        if (buffer.length > 0) return buffer.shift();
-                        if (lineFinished) {
-                            lineFinished = false;
-                            return null;
-                        }
-                        return Asyncify.handleAsync(function() {
-                            return new Promise(function(resolve) {
-                                inputArea.style.display = 'inline';
-                                userInput.focus();
-                                outputBox.scrollTop = outputBox.scrollHeight;
-                                resolveInput = resolve;
-                            });
-                        });
-                    },
-                    null,
-                    null
-                );
-            }]
+            printErr: function(text) {
+                terminal.textContent += text + '\n';
+            }
         };
     </script>
     <script async type="text/javascript" src="index.js"></script>

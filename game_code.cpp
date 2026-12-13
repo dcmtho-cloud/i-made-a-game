@@ -9,6 +9,8 @@
 #include <unistd.h>
 #include <sstream>
 
+using namespace std;
+
 #define HANDLE int
 #define STD_OUTPUT_HANDLE 0
 #define GetStdHandle(x) 0
@@ -23,7 +25,26 @@
 #define _kbhit() 0
 #define clrscr() cout << "\033[2J\033[1;1H"
 
-using namespace std;
+#include <emscripten.h>
+#include <unistd.h>
+
+EM_ASYNC_JS(char*, js_get_input, (), {
+    return await window.getConsoleLine();
+});
+
+string web_input() {
+    char* str = js_get_input();
+    string res(str);
+    free(str);
+    return res;
+}
+
+#define _sleep(ms) emscripten_sleep(ms)
+#define Sleep(ms) emscripten_sleep(ms)
+#define getch() web_input()
+#define _getch() web_input()
+#define system(cmd)
+
 
 struct COORD { int X; int Y; };
 
@@ -357,7 +378,7 @@ void menu_()
 		cout << "balance: " << money << endl;
 		cout << "what do you want do do?" << endl;
 		cout << "gamecode / code / rule / patch / slot_machine / roulette / guess_number / crate / paper_scissor_rock / plinko / leave" << endl;
-		cin >> menu;
+		menu = web_input();
 		if (menu == "code")
 			menu_type = 0;
 		else if (menu == "slot_machine")
@@ -389,7 +410,7 @@ void menu_()
 void code()
 {
 	cout << "please enter the code: " << flush;
-	cin >> input;
+	input = web_input();
 	if (input == code1)
 		{
 			money = money + reward;
@@ -789,6 +810,7 @@ void game_code_enter()
 
 int main()
 {
+	cout << unitbuf;
 	while (menu_type != 3)
 	{
 		system ("cls");

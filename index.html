@@ -67,9 +67,10 @@
     <div id="output-box">
         <div id="terminal"></div><div id="input-area" style="display:none;"><input type="text" id="user-input" autocomplete="off" spellcheck="false"><span id="cursor"></span></div>
     </div>
-    <div id="version-badge">28</div>
+    <div id="version-badge">29</div>
 
     <script>
+        const VERSION = "29";
         const outputBox = document.getElementById('output-box');
         const terminal = document.getElementById('terminal');
         const inputArea = document.getElementById('input-area');
@@ -184,6 +185,9 @@
         };
 
         var Module = {
+            locateFile: function(path) {
+                return path + '?v=' + VERSION;
+            },
             print: function(text) {
                 writeText(text + '\n');
             },
@@ -197,6 +201,6 @@
             }]
         };
     </script>
-    <script async type="text/javascript" src="index.js"></script>
+    <script async type="text/javascript" src="index.js?v=29"></script>
 </body>
 </html>

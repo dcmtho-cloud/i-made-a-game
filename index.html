@@ -66,7 +66,7 @@
     <div id="output-box">
         <div id="terminal"></div><div id="input-area" style="display:none;"><input type="text" id="user-input" autocomplete="off" spellcheck="false"><span id="cursor"></span></div>
     </div>
-    <div id="version-badge">6</div>
+    <div id="version-badge">7</div>
 
     <script>
         const outputBox = document.getElementById('output-box');
@@ -75,6 +75,7 @@
         const userInput = document.getElementById('user-input');
         let resolveInput = null;
         let buffer = [];
+        let lineFinished = false;
 
         userInput.addEventListener('input', function() {
             this.style.width = Math.max(1, this.value.length) + 'ch';
@@ -92,7 +93,8 @@
                 for (let i = 0; i < val.length; i++) {
                     buffer.push(val.charCodeAt(i));
                 }
-                buffer.push(10);
+                buffer.push(10); // '\n'
+                lineFinished = true;
 
                 const done = resolveInput;
                 resolveInput = null;
@@ -104,7 +106,13 @@
             preRun: [function() {
                 FS.init(
                     function() {
-                        if (buffer.length > 0) return buffer.shift();
+                        if (buffer.length > 0) {
+                            return buffer.shift();
+                        }
+                        if (lineFinished) {
+                            lineFinished = false;
+                            return null; // Tell C++ this read chunk is complete!
+                        }
                         return Asyncify.handleAsync(function() {
                             return new Promise(function(resolve) {
                                 inputArea.style.display = 'inline';

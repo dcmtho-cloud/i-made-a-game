@@ -67,10 +67,11 @@
     <div id="output-box">
         <div id="terminal"></div><div id="input-area" style="display:none;"><input type="text" id="user-input" autocomplete="off" spellcheck="false"><span id="cursor"></span></div>
     </div>
-    <div id="version-badge">29</div>
+    <!-- You can freely edit or delete this number anytime without affecting anything -->
+    <div id="version-badge">30</div>
 
     <script>
-        const VERSION = "29";
+        const CACHE_BUSTER = Date.now();
         const outputBox = document.getElementById('output-box');
         const terminal = document.getElementById('terminal');
         const inputArea = document.getElementById('input-area');
@@ -186,7 +187,7 @@
 
         var Module = {
             locateFile: function(path) {
-                return path + '?v=' + VERSION;
+                return path + '?v=' + CACHE_BUSTER;
             },
             print: function(text) {
                 writeText(text + '\n');
@@ -200,7 +201,12 @@
                 };
             }]
         };
+
+        // Dynamically load index.js with a fresh timestamp so it never uses stale cache
+        const script = document.createElement('script');
+        script.async = true;
+        script.src = 'index.js?v=' + CACHE_BUSTER;
+        document.body.appendChild(script);
     </script>
-    <script async type="text/javascript" src="index.js?v=29"></script>
 </body>
 </html>

@@ -232,7 +232,7 @@ void plinko()
 }
 
 
-void patch()	// mayjor update -> new game -> quality of life -> bugfix
+void patch()	// major update -> new game -> quality of life -> bugfix
 {
 		_sleep (500);
 		cout << "Patch 1.0.0.0: create the foundation of each game" << endl << endl;
@@ -282,9 +282,9 @@ void patch()	// mayjor update -> new game -> quality of life -> bugfix
 		_sleep (500);
 		cout << "Patch 3.0.1.1:" << endl;
 		cout << "- Added the game to https://github.com/dcmtho-cloud/slotmacide" << endl;
-		//cout << "- Delete menu: leave" << endl;
-		//cout << "- Added current gamecode to gamecode mode" << endl;
-		//cout << "- Fix bug when enter the wrong gamecode, it doesn't say you where wrong'" << endl;
+		cout << "- Delete menu: leave" << endl;
+		cout << "- Added current gamecode to gamecode mode" << endl;
+		cout << "- Fix bug: the code 'press enter to continue' automatically got skipped" << endl;
 		cout << "- fixed plinko animation" << endl;
 		
 	cout << "Press enter to continue";
@@ -884,9 +884,11 @@ int main()
 				roulette();
 				menu_type = 6;
 				break;
+
 			case 3:
 				cout << "hmm, seems like the code is broken, this should not get printed";
 				break;
+
 			case 4:
 				rule();
 				menu_type = 6;

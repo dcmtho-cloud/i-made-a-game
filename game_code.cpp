@@ -143,7 +143,7 @@ void plinko()
 {
 	amount_rolls = 0;
 	cout << "how many time would you like to play? " << endl;
-	if (!(cin >> amount_rolls) || !(amount_rolls * 10 > money || amount_rolls < 0))
+	if (!(cin >> amount_rolls) || (amount_rolls * 10 > money || amount_rolls < 0))
 	{
 		cin.clear();
 		cin.ignore(10000, '\n');
@@ -305,7 +305,7 @@ void paper_scissor_rock()
 		system ("cls");
 		cout << "you have " << fixed << setprecision(0) << money << " money" << endl;
 		cout << "how much money are you willing to bet? " << endl;
-		if (!(cin >> bet_amount) || !(bet_amount > money || bet_amount < 0))
+		if (!(cin >> bet_amount) || (bet_amount > money || bet_amount < 0))
 		{
 			cin.clear();
 			cin.ignore(10000, '\n');
@@ -374,7 +374,7 @@ void crate()
 		system ("cls");
 		cout << "you have " << fixed << setprecision(0) << money << " money" << endl;
 		cout << "how much money are you willing to bet? " << endl;
-		if (!(cin >> bet_amount) || !(bet_amount > money || bet_amount < 0))
+		if (!(cin >> bet_amount) || (bet_amount > money || bet_amount < 0))
 		{
 			cin.clear();
 			cin.ignore(10000, '\n');
@@ -605,7 +605,7 @@ void slot_machine()
 {
 	amount_rolls = 0;
 	cout << "how many time would you like to roll? " << endl;
-	if (!(cin >> amount_rolls) || !(amount_rolls * 10 > money || amount_rolls < 0))
+	if (!(cin >> amount_rolls) || (amount_rolls * 10 > money || amount_rolls < 0))
 	{
 		cin.clear();
 		cin.ignore(10000, '\n');
@@ -666,7 +666,7 @@ void roulette()
 		system ("cls");
 		cout << "you have " << money << " money" << endl;
 		cout << "how much money are you willing to bet? " << endl;
-		if (!(cin >> bet_amount) || !(bet_amount > money || bet_amount < 0))
+		if (!(cin >> bet_amount) || (bet_amount > money || bet_amount < 0))
 		{
 			cin.clear();
 			cin.ignore(10000, '\n');
@@ -756,7 +756,7 @@ void guess_number()
 		_sleep (500); 
 		cout << "you have " << money << " money" << endl;
 		cout << "how much money are you willing to bet? " << endl;
-		if (!(cin >> bet_amount) || !(bet_amount > money || bet_amount < 0))
+		if (!(cin >> bet_amount) || (bet_amount > money || bet_amount < 0))
 		{
 			cin.clear();
 			cin.ignore(10000, '\n');

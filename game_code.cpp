@@ -361,7 +361,6 @@ void paper_scissor_rock()
 				}
 				cout << "continue? (yes/no) ";
 				cin >> going;
-				_sleep (500);
 			}
 		}
 	}
@@ -423,7 +422,6 @@ void crate()
 				}
 				cout << "continue? (yes/no) ";
 				cin >> going;
-				_sleep (500);
 			}
 		}
 	}
@@ -744,7 +742,6 @@ void roulette()
 			}
 			cout << "continue? (yes/no) ";
 			cin >> going;
-			_sleep (500);
 		}
 	}
 }
@@ -808,12 +805,11 @@ void guess_number()
 				}
 				if (times == 5)
 				{
-					cout << "you lose, try again? ";
+					cout << "you lose, try again? (yes / no)";
 					cin >> going;
 					cout << endl;
 					in_game = false;
 				}
-					_sleep (500);
 			}
 		}	
 	}

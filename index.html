@@ -79,7 +79,7 @@
     </style>
 </head>
 <body>
-    <div id="output-box"><div id="terminal"></div><div id="input-area" style="display:none;"><input type="text" id="user-input" autocomplete="off" spellcheck="false"><span id="cursor"></span></div><div id="version-badge">v3.0.3.2.0</div></div>
+    <div id="output-box"><div id="terminal"></div><div id="input-area" style="display:none;"><input type="text" id="user-input" autocomplete="off" spellcheck="false"><span id="cursor"></span></div><div id="version-badge">v3.0.3.2.1</div></div>
 
     <script>
         const CACHE_BUSTER = Date.now();
@@ -91,7 +91,7 @@
         let escBuffer = '';
 
         // Add or remove clickable C++ command words here (case-insensitive matching)
-        const CLICKABLE_COMMANDS = ['gamecode', 'code', 'rule', 'patch', 'slot_machine', 'roulette', 'guess_number', 'crate', 'paper_scissor_rock', 'plinko', 'yes', 'no'];
+        const CLICKABLE_COMMANDS = ['gamecode', 'code', 'rule', 'patch', 'slot_machine', 'roulette', 'guess_number', 'crate', 'paper_scissor_rock', 'plinko', 'yes', 'no', 'paper', 'scissor', 'rock'];
         const commandSet = new Set(CLICKABLE_COMMANDS.map(cmd => cmd.toLowerCase()));
 
         function escapeHtml(str) {

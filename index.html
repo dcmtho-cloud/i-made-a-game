@@ -31,6 +31,16 @@
         #terminal {
             display: inline;
         }
+        .clickable-cmd {
+            color: #4fc3f7;
+            text-decoration: underline;
+            cursor: pointer;
+            user-select: none;
+        }
+        .clickable-cmd:hover {
+            color: #ffffff;
+            background-color: #1e3a5f;
+        }
         #input-area {
             display: inline;
         }
@@ -69,7 +79,7 @@
     </style>
 </head>
 <body>
-    <div id="output-box"><div id="terminal"></div><div id="input-area" style="display:none;"><input type="text" id="user-input" autocomplete="off" spellcheck="false"><span id="cursor"></span></div><div id="version-badge">v3.0.2.2.2</div></div>
+    <div id="output-box"><div id="terminal"></div><div id="input-area" style="display:none;"><input type="text" id="user-input" autocomplete="off" spellcheck="false"><span id="cursor"></span></div><div id="version-badge">v3.0.2.2.3</div></div>
 
     <script>
         const CACHE_BUSTER = Date.now();
@@ -80,13 +90,37 @@
         let resolveInput = null;
         let escBuffer = '';
 
+        // Add or remove clickable C++ command words here (case-insensitive matching)
+        const CLICKABLE_COMMANDS = ['gamecode', 'code', 'rule', 'patch', 'slot_machine', 'roulette', 'guess_number', 'crate', 'paper_scissor_rock', 'plinko', 'yes', 'no'];
+        const commandSet = new Set(CLICKABLE_COMMANDS.map(cmd => cmd.toLowerCase()));
+
+        function escapeHtml(str) {
+            return str
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function formatRowWithClickableWords(rowChars) {
+            const line = rowChars.join('');
+            // Match word-like tokens so slashes/spaces/punctuation stay intact
+            return line.replace(/[A-Za-z0-9_-]+/g, function(token) {
+                if (commandSet.has(token.toLowerCase())) {
+                    const safeAttr = escapeHtml(token);
+                    return '<span class="clickable-cmd" data-cmd="' + safeAttr + '">' + escapeHtml(token) + '</span>';
+                }
+                return escapeHtml(token);
+            });
+        }
+
         // 2D CMD character buffer (rows x columns)
         let grid = [[]];
         let curRow = 0;
         let curCol = 0;
 
         function renderGrid() {
-            terminal.textContent = grid.map(row => row.join('')).join('\n');
+            terminal.innerHTML = grid.map(formatRowWithClickableWords).join('\n');
             outputBox.scrollTop = outputBox.scrollHeight;
         }
 
@@ -119,7 +153,7 @@
         };
 
         window.onerror = function(msg) {
-            terminal.textContent += '\n[JS Error]: ' + msg + '\n';
+            terminal.innerHTML += '\n' + escapeHtml('[JS Error]: ' + msg) + '\n';
         };
 
         function allocUTF8(str) {
@@ -132,6 +166,18 @@
             Module.HEAPU8.set(bytes, ptr);
             Module.HEAPU8[ptr + bytes.length] = 0;
             return ptr;
+        }
+
+        function submitCommand(val) {
+            if (!resolveInput) return;
+            writeText(val + '\n');
+            userInput.value = '';
+            userInput.style.width = '1ch';
+            inputArea.style.display = 'none';
+
+            const done = resolveInput;
+            resolveInput = null;
+            done(allocUTF8(val));
         }
 
         function writeText(str) {
@@ -164,8 +210,20 @@
 
         userInput.addEventListener('input', syncInputWidth);
 
+        // Handle clicking a highlighted command word
+        terminal.addEventListener('click', function(e) {
+            const target = e.target.closest('.clickable-cmd');
+            if (!target) return;
+            const cmd = target.getAttribute('data-cmd');
+            if (cmd && resolveInput) {
+                e.stopPropagation();
+                submitCommand(cmd);
+            }
+        });
+
         // Only focus input when clicking (not when dragging to select text for Ctrl+C)
-        document.body.addEventListener('mouseup', function() {
+        document.body.addEventListener('mouseup', function(e) {
+            if (e.target.closest('.clickable-cmd')) return;
             const selection = window.getSelection();
             if (!selection || selection.toString().length === 0) {
                 if (inputArea.style.display !== 'none') {
@@ -207,15 +265,7 @@
         userInput.addEventListener('keydown', function(e) {
             if (e.key === 'Enter' && resolveInput) {
                 e.preventDefault();
-                const val = this.value;
-                writeText(val + '\n');
-                this.value = '';
-                this.style.width = '1ch';
-                inputArea.style.display = 'none';
-
-                const done = resolveInput;
-                resolveInput = null;
-                done(allocUTF8(val));
+                submitCommand(this.value);
             }
         });
 

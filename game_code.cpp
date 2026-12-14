@@ -291,7 +291,12 @@ void patch()	// major update -> new game -> quality of life -> bugfix -> mini bu
 		cout << "Patch 3.0.2.2:" << endl;
 		cout << "- Fix bug: bet with negative money" << endl;
 		cout << "- Fix bug: the result shows before betting in roulette" << endl;
-		cout << "- Automatic lose when money is equal or below 0" << endl;
+		cout << "- Automatic lose when money is equal or below 0" << endl << endl;
+
+		_sleep (500);
+		cout << "Patch 3.0.3.3:" << endl;
+		cout << "- Fix bug: doesn't shows the 'yes/no' after playing guess_the_number" << endl;
+		cout << "- Support clicking on the menu" << endl << endl;
 		
 	cout << "Press enter to continue";
 	cin.ignore(numeric_limits<streamsize>::max(), '\n');

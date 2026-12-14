@@ -503,7 +503,7 @@ void code()
 
 void rule()
 {
-	cout << "What game do you want to search for rule? (slot_machine / roulette / guess_number / crate / paper_scissor_rock / plinko)" << endl;
+	cout << "What game do you want to search for? (slot_machine / roulette / guess_number / crate / paper_scissor_rock / plinko)" << endl;
 	cin >> rule_game_name;
 	system ("cls");
 	if (rule_game_name == "slot_machine")

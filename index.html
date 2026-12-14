@@ -79,7 +79,7 @@
     </style>
 </head>
 <body>
-    <div id="output-box"><div id="terminal"></div><div id="input-area" style="display:none;"><input type="text" id="user-input" autocomplete="off" spellcheck="false"><span id="cursor"></span></div><div id="version-badge">v3.0.2.2.3</div></div>
+    <div id="output-box"><div id="terminal"></div><div id="input-area" style="display:none;"><input type="text" id="user-input" autocomplete="off" spellcheck="false"><span id="cursor"></span></div><div id="version-badge">v3.0.3.2.0</div></div>
 
     <script>
         const CACHE_BUSTER = Date.now();
@@ -104,7 +104,13 @@
 
         function formatRowWithClickableWords(rowChars) {
             const line = rowChars.join('');
-            // Match word-like tokens so slashes/spaces/punctuation stay intact
+
+            // Only highlight command words on lines that list options with "/" (or "|")
+            const isCommandMenuLine = line.includes('/') || line.includes('|');
+            if (!isCommandMenuLine) {
+                return escapeHtml(line);
+            }
+
             return line.replace(/[A-Za-z0-9_-]+/g, function(token) {
                 if (commandSet.has(token.toLowerCase())) {
                     const safeAttr = escapeHtml(token);

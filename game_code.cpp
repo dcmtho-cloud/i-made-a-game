@@ -281,7 +281,7 @@ void patch()	// major update -> new game -> quality of life -> bugfix -> mini bu
 		
 		_sleep (500);
 		cout << "Patch 3.0.1.1:" << endl;
-		cout << "- Added the game to https://github.com/dcmtho-cloud/slotmacide" << endl;
+		cout << "- Added the game to https://dcmtho-cloud.github.io/i-made-a-game/" << endl;
 		cout << "- Delete menu: leave" << endl;
 		cout << "- Added current gamecode to gamecode mode" << endl;
 		cout << "- Fix bug: the code 'press enter to continue' automatically got skipped" << endl;
@@ -320,6 +320,17 @@ void paper_scissor_rock()
 		else
 		{
 			money = money - bet_amount;
+			srand(time(NULL));
+			number = rand() % 3;
+			if (number == 0)
+				m_option = "paper";
+			if (number == 1)
+				m_option = "scissor";
+			if (number == 2)
+				m_option = "rock";
+			cout << "the machine is thinking... ";
+			_sleep (2000);
+			system ("cls");
 			cout << "what is your option? (paper / scissor / rock)" << endl;
 			cin >> option;
 			if (!(option == "paper" || option == "scissor" || option == "rock"))
@@ -328,27 +339,17 @@ void paper_scissor_rock()
 			}
 			else
 			{
-				srand(time(NULL));
-				number = rand() % 3;
-				if (number == 0)
-					m_option = "paper";
-				if (number == 1)
-					m_option = "scissor";
-				if (number == 2)
-					m_option = "rock";
-				cout << "the machine is thinking... ";
-				_sleep (2000);
 				system ("cls");
-				cout << "1" << endl;
+				cout << "   1" << endl;
 				_sleep (1000);
 				system ("cls");
-				cout << "2" << endl;
+				cout << "   2" << endl;
 				_sleep (1000);
 				system ("cls");
-				cout << "3" << endl;
+				cout << "   3" << endl;
 				_sleep (1000);
 				system ("cls");
-				cout << "shoot!" << endl;
+				cout << "   shoot!" << endl;
 				cout << "your choice: " << option << "					machine choice: " << m_option << endl;
 				if (option == m_option)
 				{
@@ -706,8 +707,11 @@ void roulette()
 					}
 			}
 			//cout << number << color << endl;
+			bet_color = "";
 			cout << "what is your bet? (number / color)" << endl;
-			cin >> bet_color;					
+			cin >> bet_color;
+			stringstream ss(bet_color);
+			ss >> bet;			
 			if (bet_color == "black" || bet_color == "red" || bet_color == "yellow")
 			{
 				cout << "the ball is rolling... ";
@@ -724,15 +728,13 @@ void roulette()
 				else
 					cout << "badluck, you lose" << endl;
 			}
+			else if (ss.fail())
+			{
+				cout << "that is not a valid bet. money return";
+				money = money + bet_amount;
+			}
 			else
 			{
-				stringstream ss(bet_color);
-				ss >> bet;
-				if (ss.fail())
-				{
-					cout << "uh oh seems like you have broke the game...";
-					//bet = bet + 100;
-				}
 				cout << "the ball is rolling... ";
 				_sleep (5000);
 				cout << "the ball landed in " << number << " " << color << "!" << endl;
@@ -745,6 +747,7 @@ void roulette()
 				else
 					cout << "badluck, you lose" << endl;
 			}
+			
 			cout << "continue? (yes/no) ";
 			cin >> going;
 		}
@@ -808,9 +811,9 @@ void guess_number()
 						cout << "above the answer" << endl;
 					cout << "you have guessed " << times <<" times" << endl;
 				}
-				if (times == 5)
+				if (times >= 5)
 				{
-					cout << "you lose, try again? (yes / no)";
+					cout << "you lose, the number is: " << number << ". try again? (yes/no)";
 					cin >> going;
 					cout << endl;
 					in_game = false;

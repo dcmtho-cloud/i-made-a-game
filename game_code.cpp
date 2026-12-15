@@ -295,8 +295,13 @@ void patch()	// major update -> new game -> quality of life -> bugfix -> mini bu
 
 		_sleep (500);
 		cout << "Patch 3.0.3.3:" << endl;
-		cout << "- Fix bug: doesn't shows the 'yes/no' after playing guess_the_number" << endl;
-		cout << "- Support clicking on the menu" << endl << endl;
+		cout << "- Fix bug: doesn't shows the 'yes/no' after playing guess_number" << endl;
+		cout << "- Support clicking on the menu" << endl;
+		cout << "- Fix bug: ask for option before running the machine in paper_scissor_rock" << endl;
+		cout << "- Fix bug not showing the answer after losing in guess_number" << endl;
+		cout << "- Changing the 'above' meaning in guess_number" << endl;
+		cout << "- Fix bug: can roll with others word other than the fixed word" << endl;
+		//cout << "- Make it clear how to play in roulette" << endl << endl;
 		
 	cout << "Press enter to continue";
 	cin.ignore(numeric_limits<streamsize>::max(), '\n');
@@ -709,7 +714,7 @@ void roulette()
 			//cout << number << color << endl;
 			bet_color = "";
 			cout << "what is your bet? (number / color)" << endl;
-			cin >> bet_color;
+			cin >> bet;
 			stringstream ss(bet_color);
 			ss >> bet;			
 			if (bet_color == "black" || bet_color == "red" || bet_color == "yellow")
@@ -804,11 +809,11 @@ void guess_number()
 				}
 				if (guess != number && times < 6)
 				{
-					cout << "you are wrong, your number is ";
-					if (guess < number)
-						cout << "below the answer" << endl;
+					cout << "you are wrong, the answer is ";
 					if (guess > number)
-						cout << "above the answer" << endl;
+						cout << "below your number" << endl;
+					if (guess < number)
+						cout << "above your number" << endl;
 					cout << "you have guessed " << times <<" times" << endl;
 				}
 				if (times >= 5)

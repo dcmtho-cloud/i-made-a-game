@@ -105,9 +105,8 @@ string menu, session;
 long long money = 360;
 int bet_amount = 10, menu_type = 6, ID = 0;
 
-//for code
-string input , code1 = "Beta0", easter_egg = "sus";
-long long reward = 360;
+//for code: Beta0, admin_name_thelagone, sus
+string input;
 
 //for slot machine
 string going;
@@ -479,37 +478,37 @@ void code()
 {
 	cout << "please enter the code: " << flush;
 	cin >> input;
-	if (input == code1)
+	if (input == "Beta0")
 	{
-		money = money + reward;
-		cout << "code has been resister, you got " << reward <<" money" << endl;
+		money = money + 360;
+		cout << "code has been resister, you got 360 money" << endl;
+	}
+	else if (input == "sus")
+	{
+		cout << "never gonna give you up" << endl;
+		_sleep (1000);
+		cout << "never gonna let you down" << endl;
+		_sleep (1000);
+		cout << "never gonna run around" << endl;
+		_sleep (1000);
+		cout << "and desert you" << endl;
+		_sleep (750);
+		cout << "never gonna make you cry" << endl;
+		_sleep (1000);
+		cout << "never gonna say goodbye" << endl;
+		_sleep (1000);
+		cout << "never gonna tell a lie" << endl;
+		_sleep (1000);
+		cout << "and hurt you" << endl;
+		_sleep (750);
+	}
+	else if (input == "admin_name_thelagone")
+	{
+		money = money + 987653961;
+		cout << "code has been resister, you got 987,653,961 money" << endl;
 	}
 	else
-	{
-		if (input == easter_egg)
-		{
-			cout << "never gonna give you up" << endl;
-			_sleep (1000);
-			cout << "never gonna let you down" << endl;
-			_sleep (1000);
-			cout << "never gonna run around" << endl;
-			_sleep (1000);
-			cout << "and desert you" << endl;
-			_sleep (750);
-			cout << "never gonna make you cry" << endl;
-			_sleep (1000);
-			cout << "never gonna say goodbye" << endl;
-			_sleep (1000);
-			cout << "never gonna tell a lie" << endl;
-			_sleep (1000);
-			cout << "and hurt you" << endl;
-			_sleep (750);
-			cout << "18VniJ191L" << endl;
-			_sleep(1500);
-		}	
-		else
-			cout << "the code is INVALID, pls try again next time" << endl;
-	}
+		cout << "the code is INVALID, pls try again next time" << endl;
 	_sleep (1500);
 }
 

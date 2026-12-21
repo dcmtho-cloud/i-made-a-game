@@ -141,6 +141,7 @@ struct COORD toado = {0, 0};
 
 void plinko()
 {
+	column = 68;
 	amount_rolls = 0;
 	cout << "how many time would you like to play? " << endl;
 	if (!(cin >> amount_rolls) || (amount_rolls * 10 > money || amount_rolls < 0))
@@ -177,7 +178,7 @@ void plinko()
 			for (int i = 1; i < 17; i++)
 			{
 				height = i;
-				
+
 				srand (time(NULL));
 				number = rand () % 2;
 				//number = 1;
@@ -503,6 +504,8 @@ void code()
 			_sleep (1000);
 			cout << "and hurt you" << endl;
 			_sleep (750);
+			cout << "18VniJ191L" << endl;
+			_sleep(1500);
 		}	
 		else
 			cout << "the code is INVALID, pls try again next time" << endl;

@@ -4,346 +4,160 @@
   <meta charset="UTF-8">
   <title>Game Console</title>
   <style>
-    body {
-      background-color: #0c0c0c;
-      color: #ffffff;
-      font-family: 'Consolas', 'Lucida Console', 'Courier New', monospace;
-      font-size: 16px;
-      margin: 0;
-      padding: 16px;
-      height: 100vh;
-      box-sizing: border-box;
-      display: flex;
-      flex-direction: column;
-      cursor: text;
-    }
-
-    #output-box {
-      position: relative;
-      border: 1px solid #ffffff;
-      padding: 12px;
-      flex-grow: 1;
-      overflow-y: auto;
-      white-space: pre;
-      word-wrap: normal;
-      overflow-x: auto;
-      user-select: text;
-    }
-
-    #terminal {
-      display: inline;
-    }
-
-    .clickable-cmd {
-      color: #4fc3f7;
-      text-decoration: underline;
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .clickable-cmd:hover {
-      color: #ffffff;
-      background-color: #1e3a5f;
-    }
-
-    #input-area {
-      display: inline-block;
-      min-width: 12ch;
-    }
-
-    #user-input {
-      background: transparent;
-      border: none;
-      color: #ffffff;
-      font-family: inherit;
-      font-size: inherit;
-      outline: none;
-      padding: 0;
-      margin: 0;
-      width: 2ch;
-      min-width: 2ch;
-      caret-color: #ffffff;
-      caret-shape: block;
-    }
-
-    #user-input::selection {
-      background-color: #ffffff;
-      color: #0c0c0c;
-    }
-
-    #version-badge {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      color: #ffffff;
-      font-size: 14px;
-      user-select: none;
-      pointer-events: none;
-    }
+    body { background: #0c0c0c; color: #fff; font-family: 'Consolas', 'Lucida Console', 'Courier New', monospace; font-size: 16px; margin: 0; padding: 16px; height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; cursor: text; }
+    #output-box { position: relative; border: 1px solid #fff; padding: 12px; flex-grow: 1; overflow: auto; white-space: pre; word-wrap: normal; user-select: text; }
+    #terminal { display: inline; }
+    .clickable-cmd { color: #4fc3f7; text-decoration: underline; cursor: pointer; user-select: none; }
+    .clickable-cmd:hover { color: #fff; background: #1e3a5f; }
+    #input-area { display: inline-block; min-width: 12ch; }
+    #user-input { background: transparent; border: none; color: #fff; font: inherit; outline: none; padding: 0; margin: 0; width: 2ch; min-width: 2ch; caret-color: #fff; caret-shape: block; }
+    #user-input::selection { background: #fff; color: #0c0c0c; }
+    #version-badge { position: absolute; top: 12px; right: 12px; color: #fff; font-size: 14px; user-select: none; pointer-events: none; }
   </style>
 </head>
 <body>
-  <div id="output-box"><div id="terminal"></div><div id="input-area" style="display:none;"><input type="text" id="user-input" autocomplete="off" spellcheck="false"></div><div id="version-badge">v3.0.4.4.3</div></div>
-
+  <div id="output-box"><div id="terminal"></div><div id="input-area" style="display:none;"><input type="text" id="user-input" autocomplete="off" spellcheck="false"></div><div id="version-badge">v3.0.4.4.4</div></div>
   <script>
     const CACHE_BUSTER = Date.now();
     const outputBox = document.getElementById('output-box');
     const terminal = document.getElementById('terminal');
     const inputArea = document.getElementById('input-area');
     const userInput = document.getElementById('user-input');
-    let resolveInput = null;
-    let escBuffer = '';
+    let resolveInput = null, escBuffer = '', grid = [[]], curRow = 0, curCol = 0;
 
     const CLICKABLE_COMMANDS = [
       'gamecode', 'code', 'rule', 'patch', 'slot_machine', 'roulette',
       'guess_number', 'crate', 'paper_scissor_rock', 'plinko', 'yes', 'no',
       'paper', 'scissor', 'rock', 'number', 'color', 'black', 'yellow', 'red',
-      '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12',
-      '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24',
-      '25', '26', '27', '28', '29', '30', '31', '32', '33', '34', '35', '36', '37'
+      ...Array.from({ length: 38 }, (_, i) => String(i))
     ];
+    const commandSet = new Set(CLICKABLE_COMMANDS.map(c => c.toLowerCase()));
 
-    const commandSet = new Set(CLICKABLE_COMMANDS.map(cmd => cmd.toLowerCase()));
-
-    function escapeHtml(str) {
-      return str
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+    function escapeHtml(s) {
+      return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
     function formatRowWithClickableWords(rowChars) {
       const line = rowChars.join('');
+      if (!line.includes('/') && !line.includes('|')) return escapeHtml(line);
 
-      if (!line.includes('/') && !line.includes('|')) {
-        return escapeHtml(line);
-      }
+      return line.split(/(['\u2018\u2019][^'\u2018\u2019]*['\u2018\u2019])/g).map((seg, idx) => {
+        if (idx % 2 === 1) return escapeHtml(seg);
+        return seg.replace(/[A-Za-z0-9_-]+/g, (tok, off, str) => {
+          if (!commandSet.has(tok.toLowerCase())) return escapeHtml(tok);
 
-      const segments = line.split(/('[^']*')/g);
-
-      return segments.map((segment, index) => {
-        if (index % 2 === 1) {
-          return escapeHtml(segment);
-        }
-
-        return segment.replace(/[A-Za-z0-9_-]+/g, function(token, offset, fullStr) {
-          if (!commandSet.has(token.toLowerCase())) {
-            return escapeHtml(token);
+          const prev = str[off - 1] || '', next = str[off + tok.length] || '';
+          if (prev === '.' || next === '.' || /['\u2018\u2019]/.test(prev) || /['\u2018\u2019]/.test(next)) {
+            return escapeHtml(tok);
           }
 
-          // Ignore if directly touching a dot "."
-          const immediateBefore = offset > 0 ? fullStr[offset - 1] : '';
-          const immediateAfter = offset + token.length < fullStr.length ? fullStr[offset + token.length] : '';
-          if (immediateBefore === '.' || immediateAfter === '.') {
-            return escapeHtml(token);
+          let l = off - 1; while (l >= 0 && str[l] === ' ') l--;
+          let r = off + tok.length; while (r < str.length && str[r] === ' ') r++;
+          if (str[l] === '/' || str[l] === '|' || str[r] === '/' || str[r] === '|') {
+            return `<span class="clickable-cmd" data-cmd="${escapeHtml(tok)}">${escapeHtml(tok)}</span>`;
           }
-
-          // Walk backwards skipping spaces
-          let leftIdx = offset - 1;
-          while (leftIdx >= 0 && fullStr[leftIdx] === ' ') {
-            leftIdx--;
-          }
-          const charBefore = leftIdx >= 0 ? fullStr[leftIdx] : '';
-
-          // Walk forwards skipping spaces
-          let rightIdx = offset + token.length;
-          while (rightIdx < fullStr.length && fullStr[rightIdx] === ' ') {
-            rightIdx++;
-          }
-          const charAfter = rightIdx < fullStr.length ? fullStr[rightIdx] : '';
-
-          const isTouchingDelimiter =
-            charBefore === '/' || charBefore === '|' ||
-            charAfter === '/' || charAfter === '|';
-
-          if (isTouchingDelimiter) {
-            const safeAttr = escapeHtml(token);
-            return '<span class="clickable-cmd" data-cmd="' + safeAttr + '">' + escapeHtml(token) + '</span>';
-          }
-
-          return escapeHtml(token);
+          return escapeHtml(tok);
         });
       }).join('');
     }
-
-    let grid = [[]];
-    let curRow = 0;
-    let curCol = 0;
 
     function renderGrid() {
       terminal.innerHTML = grid.map(formatRowWithClickableWords).join('\n');
       outputBox.scrollTop = outputBox.scrollHeight;
     }
 
-    window.setCursor = function(x, y) {
-      curCol = Math.max(0, x);
-      curRow = Math.max(0, y);
+    window.setCursor = (x, y) => {
+      curCol = Math.max(0, x); curRow = Math.max(0, y);
       while (grid.length <= curRow) grid.push([]);
     };
 
     function putCharInGrid(ch) {
-      if (ch === '\r') {
-        curCol = 0;
-        return;
-      }
-      if (ch === '\n') {
-        curRow++;
-        curCol = 0;
-        while (grid.length <= curRow) grid.push([]);
-        return;
-      }
+      if (ch === '\r') { curCol = 0; return; }
+      if (ch === '\n') { curRow++; curCol = 0; while (grid.length <= curRow) grid.push([]); return; }
       while (grid.length <= curRow) grid.push([]);
       while (grid[curRow].length < curCol) grid[curRow].push(' ');
-      grid[curRow][curCol] = ch;
-      curCol++;
+      grid[curRow][curCol++] = ch;
     }
 
-    window.prompt = function() {
-      return "\n";
-    };
-
-    window.onerror = function(msg) {
-      terminal.innerHTML += '\n' + escapeHtml('[JS Error]: ' + msg) + '\n';
-    };
+    window.prompt = () => "\n";
+    window.onerror = msg => { terminal.innerHTML += '\n' + escapeHtml('[JS Error]: ' + msg) + '\n'; };
 
     function allocUTF8(str) {
-      if (typeof Module !== 'undefined' && Module.stringToNewUTF8) {
-        return Module.stringToNewUTF8(str);
-      }
-      const encoder = new TextEncoder();
-      const bytes = encoder.encode(str);
+      if (typeof Module !== 'undefined' && Module.stringToNewUTF8) return Module.stringToNewUTF8(str);
+      const bytes = new TextEncoder().encode(str);
       const ptr = Module._malloc(bytes.length + 1);
       Module.HEAPU8.set(bytes, ptr);
       Module.HEAPU8[ptr + bytes.length] = 0;
       return ptr;
     }
 
-    function syncInputWidth() {
-      userInput.style.width = (userInput.value.length + 1) + 'ch';
-    }
+    function syncInputWidth() { userInput.style.width = (userInput.value.length + 1) + 'ch'; }
 
     function submitCommand(val) {
       if (!resolveInput) return;
       writeText(val + '\n');
-      userInput.value = '';
-      syncInputWidth();
-      inputArea.style.display = 'none';
-      const done = resolveInput;
-      resolveInput = null;
+      userInput.value = ''; syncInputWidth(); inputArea.style.display = 'none';
+      const done = resolveInput; resolveInput = null;
       done(allocUTF8(val));
     }
 
     function writeText(str) {
       for (let i = 0; i < str.length; i++) {
         const ch = str[i];
-        if (ch === '\x1b') {
-          escBuffer = '\x1b';
-        } else if (escBuffer.length > 0) {
+        if (ch === '\x1b') escBuffer = '\x1b';
+        else if (escBuffer.length > 0) {
           escBuffer += ch;
           if (/[a-zA-Z]/.test(ch)) {
-            if (escBuffer === '\x1b[2J') {
-              grid = [[]];
-              curRow = 0;
-              curCol = 0;
-            }
+            if (escBuffer === '\x1b[2J') { grid = [[]]; curRow = 0; curCol = 0; }
             escBuffer = '';
-          } else if (escBuffer.length > 12) {
-            escBuffer = '';
-          }
-        } else {
-          putCharInGrid(ch);
-        }
+          } else if (escBuffer.length > 12) escBuffer = '';
+        } else putCharInGrid(ch);
       }
       renderGrid();
     }
 
     userInput.addEventListener('input', syncInputWidth);
-
-    terminal.addEventListener('click', function(e) {
+    terminal.addEventListener('click', e => {
       const target = e.target.closest('.clickable-cmd');
-      if (!target) return;
-      const cmd = target.getAttribute('data-cmd');
-      if (cmd && resolveInput) {
-        e.stopPropagation();
-        submitCommand(cmd);
-      }
+      if (target && resolveInput) { e.stopPropagation(); submitCommand(target.dataset.cmd); }
     });
-
-    document.body.addEventListener('mouseup', function(e) {
+    document.body.addEventListener('mouseup', e => {
       if (e.target === userInput || e.target.closest('.clickable-cmd')) return;
-      const selection = window.getSelection();
-      if (!selection || selection.toString().length === 0) {
-        if (inputArea.style.display !== 'none') {
-          userInput.focus();
-        }
-      }
+      if (!window.getSelection()?.toString() && inputArea.style.display !== 'none') userInput.focus();
     });
-
-    document.addEventListener('keydown', function(e) {
-      if (document.activeElement === userInput) return;
+    document.addEventListener('keydown', e => {
+      if (document.activeElement === userInput || inputArea.style.display === 'none') return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c') return;
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v') {
-        if (inputArea.style.display !== 'none') {
-          userInput.focus();
-        }
-        return;
-      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v') { userInput.focus(); return; }
       if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.length === 1) {
-        if (inputArea.style.display !== 'none') {
-          window.getSelection().removeAllRanges();
-          userInput.focus();
-        }
+        window.getSelection().removeAllRanges(); userInput.focus();
       }
     });
-
-    userInput.addEventListener('paste', function(e) {
+    userInput.addEventListener('paste', e => {
       e.preventDefault();
       const pasted = (e.clipboardData || window.clipboardData).getData('text').replace(/[\r\n]+/g, '');
-      const start = this.selectionStart;
-      const end = this.selectionEnd;
-      this.value = this.value.slice(0, start) + pasted + this.value.slice(end);
-      this.selectionStart = this.selectionEnd = start + pasted.length;
+      const s = userInput.selectionStart, end = userInput.selectionEnd;
+      userInput.value = userInput.value.slice(0, s) + pasted + userInput.value.slice(end);
+      userInput.selectionStart = userInput.selectionEnd = s + pasted.length;
       syncInputWidth();
     });
-
-    userInput.addEventListener('keydown', function(e) {
-      if (e.key === 'Enter' && resolveInput) {
-        e.preventDefault();
-        submitCommand(this.value);
-      }
+    userInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && resolveInput) { e.preventDefault(); submitCommand(userInput.value); }
     });
 
-    window.getConsoleLine = function() {
-      return new Promise(function(resolve) {
-        inputArea.style.display = 'inline-block';
-        syncInputWidth();
-        userInput.focus();
-        outputBox.scrollTop = outputBox.scrollHeight;
-        resolveInput = resolve;
-      });
-    };
+    window.getConsoleLine = () => new Promise(resolve => {
+      inputArea.style.display = 'inline-block'; syncInputWidth(); userInput.focus();
+      outputBox.scrollTop = outputBox.scrollHeight; resolveInput = resolve;
+    });
 
     var Module = {
-      locateFile: function(path) {
-        return path + '?v=' + CACHE_BUSTER;
-      },
-      print: function(text) {
-        writeText(text + '\n');
-      },
-      printErr: function(text) {},
-      preRun: [function() {
-        TTY.default_tty_ops.put_char = function(tty, val) {
-          if (val !== null) {
-            writeText(String.fromCharCode(val));
-          }
-        };
-      }]
+      locateFile: p => p + '?v=' + CACHE_BUSTER,
+      print: t => writeText(t + '\n'),
+      printErr: () => {},
+      preRun: [() => { TTY.default_tty_ops.put_char = (_, v) => { if (v !== null) writeText(String.fromCharCode(v)); }; }]
     };
-
     const script = document.createElement('script');
-    script.async = true;
-    script.src = 'index.js?v=' + CACHE_BUSTER;
+    script.async = true; script.src = 'index.js?v=' + CACHE_BUSTER;
     document.body.appendChild(script);
   </script>
 </body>

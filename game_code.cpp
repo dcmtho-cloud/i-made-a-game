@@ -299,7 +299,7 @@ void patch()	// major update -> new game -> quality of life -> bugfix -> mini bu
 		cout << "- Fix bug: ask for option before running the machine in paper_scissor_rock" << endl;
 		cout << "- Fix bug not showing the answer after losing in guess_number" << endl;
 		cout << "- Changing the 'above' meaning in guess_number" << endl;
-		cout << "- Fix bug: can roll with others word other than the fixed word" << endl;
+		cout << "- Fix bug: can roll with others word other than the fixed word" << endl << endl;
 
 		_sleep (500);
 		cout << "Patch 3.0.4.4:" << endl;

@@ -724,7 +724,7 @@ void roulette()
 			cin >> bet;
 			if (bet == "color")
 			{
-				cout << "then what is your bet color?" << endl;
+				cout << "then what is your bet color? (black / red / yellow)" << endl;
 				cin >> bet_color;
 				if (bet_color == "black" || bet_color == "red" || bet_color == "yellow")
 				{

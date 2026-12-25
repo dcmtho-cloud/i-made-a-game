@@ -16,7 +16,7 @@
   </style>
 </head>
 <body>
-  <div id="output-box"><div id="terminal"></div><div id="input-area" style="display:none;"><input type="text" id="user-input" autocomplete="off" spellcheck="false"></div><div id="version-badge">v3.0.4.4.4</div></div>
+  <div id="output-box"><div id="terminal"></div><div id="input-area" style="display:none;"><input type="text" id="user-input" autocomplete="off" spellcheck="false"></div><div id="version-badge">v3.0.4.4.5</div></div>
   <script>
     const CACHE_BUSTER = Date.now();
     const outputBox = document.getElementById('output-box');
@@ -25,26 +25,44 @@
     const userInput = document.getElementById('user-input');
     let resolveInput = null, escBuffer = '', grid = [[]], curRow = 0, curCol = 0;
 
+    // 1. ONLY clickable when touching '/' or '|' (and ignored inside ' ' or touching '.')
     const CLICKABLE_COMMANDS = [
       'gamecode', 'code', 'rule', 'patch', 'slot_machine', 'roulette',
       'guess_number', 'crate', 'paper_scissor_rock', 'plinko', 'yes', 'no',
       'paper', 'scissor', 'rock', 'number', 'color', 'black', 'yellow', 'red',
       ...Array.from({ length: 38 }, (_, i) => String(i))
     ];
+
+    // 2. ALWAYS clickable anywhere they appear (put permanent clickable words here)
+    const ALWAYS_CLICKABLE_COMMANDS = [
+      '<', '>'
+    ];
+
     const commandSet = new Set(CLICKABLE_COMMANDS.map(c => c.toLowerCase()));
+    const alwaysSet = new Set(ALWAYS_CLICKABLE_COMMANDS.map(c => c.toLowerCase()));
 
     function escapeHtml(s) {
       return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
+    function wrapCmd(tok) {
+      return `<span class="clickable-cmd" data-cmd="${escapeHtml(tok)}">${escapeHtml(tok)}</span>`;
+    }
+
     function formatRowWithClickableWords(rowChars) {
       const line = rowChars.join('');
-      if (!line.includes('/') && !line.includes('|')) return escapeHtml(line);
+      const hasDelimiter = line.includes('/') || line.includes('|');
 
       return line.split(/(['\u2018\u2019][^'\u2018\u2019]*['\u2018\u2019])/g).map((seg, idx) => {
-        if (idx % 2 === 1) return escapeHtml(seg);
+        const isQuoted = idx % 2 === 1;
         return seg.replace(/[A-Za-z0-9_-]+/g, (tok, off, str) => {
-          if (!commandSet.has(tok.toLowerCase())) return escapeHtml(tok);
+          const lower = tok.toLowerCase();
+
+          // Permanent clickable words always work
+          if (alwaysSet.has(lower)) return wrapCmd(tok);
+
+          // Context-sensitive words require quotes/dots/delimiter checks
+          if (isQuoted || !hasDelimiter || !commandSet.has(lower)) return escapeHtml(tok);
 
           const prev = str[off - 1] || '', next = str[off + tok.length] || '';
           if (prev === '.' || next === '.' || /['\u2018\u2019]/.test(prev) || /['\u2018\u2019]/.test(next)) {
@@ -54,7 +72,7 @@
           let l = off - 1; while (l >= 0 && str[l] === ' ') l--;
           let r = off + tok.length; while (r < str.length && str[r] === ' ') r++;
           if (str[l] === '/' || str[l] === '|' || str[r] === '/' || str[r] === '|') {
-            return `<span class="clickable-cmd" data-cmd="${escapeHtml(tok)}">${escapeHtml(tok)}</span>`;
+            return wrapCmd(tok);
           }
           return escapeHtml(tok);
         });

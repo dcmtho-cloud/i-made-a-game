@@ -130,6 +130,8 @@ float mult, bet_up;
 string option, m_option;
 
 //patch
+int page = 0, total_page = 2;
+char change_page;
 
 // plinko
 int height = 0, column = 68;
@@ -233,83 +235,102 @@ void plinko()
 
 void patch()	// major update -> new game -> quality of life -> bugfix -> mini bugfix
 {
-		_sleep (500);
-		cout << "Patch 1.0.0.0: create the foundation of each game" << endl << endl;
-		
-		_sleep (500);
-		cout << "Patch 1.1.1.0:" << endl;
-		cout << "- Put it all in casino verson 1" << endl;
-		cout << "- Write the rule for each game" << endl;
-		cout << "- Include: roulette, guess_number, rule" << endl << endl;
-		
-		_sleep (500);
-		cout << "patch 1.2.2.0:" << endl;
-		cout << "- Add game slot_machine" << endl;
-		cout << "- Write rule for slot_machine" << endl;
-		cout << "- Add money" << endl;
-		cout << "- Playtesting number 2" << endl << endl;
-		
-		_sleep (500);
-		cout << "Patch 2.0.0.0:" << endl;
-		cout << "- Rework the code for better bug fixes" << endl << endl;
-		
-		_sleep (500);
-		cout << "Patch 2.1.1.1:" << endl;
-		cout << "- Fix bug: solflock in all of the game" << endl;
-		cout << "- Create gamecode" << endl;
-		cout << "- Add game and rule for: slot_machine" << endl;
-		cout << "- Add loading screen" << endl << endl;
-		
-		_sleep (500);
-		cout << "Patch 2.2.1.1:" << endl;
-		cout << "- Add game and rule for: crate, paper_scissor_rock" << endl;
-		cout << "- Playtesting number 2" << endl << endl;
-		
-		_sleep (500);
-		cout << "Patch 2.2.2.1:" << endl;
-		cout << "- Improve gamecode" << endl;
-		cout << "- Add Patch" << endl << endl;
-		
-		_sleep (500);
-		cout << "Patch 2.3.3.2:" << endl;
-		cout << "- Automatically put the game on full screen" << endl;
-		cout << "- Add game plinko" << endl;
-		cout << "- Add gamerule for plinko" << endl;
-		cout << "- Fix bug solflock in slot machine" << endl;
-		cout << "- Fix bug gamecode doesn't shows up when leaving" << endl << endl;
-		
-		_sleep (500);
-		cout << "Patch 3.0.1.1:" << endl;
-		cout << "- Added the game to https://dcmtho-cloud.github.io/i-made-a-game/" << endl;
-		cout << "- Delete menu: leave" << endl;
-		cout << "- Added current gamecode to gamecode mode" << endl;
-		cout << "- Fix bug: the code 'press enter to continue' automatically got skipped" << endl;
-		cout << "- fixed plinko animation" << endl << endl;
+	/*
+	system ("cls");
+	page = 1	
+	if (page <= 1)
+	{
+		cout << page << "/" << total_page << " >" << endl;
+	}
+	else if (page >= total_page)
+	{
+		cout << "< " << page << "/" << total_page << endl;
+	}
+	else
+	{
+		cout << "< " << page << "/" << total_page << " >" << endl;
+	}
+	cin >> change_page;
+	system ("cls");
 
-		_sleep (500);
-		cout << "Patch 3.0.2.2:" << endl;
-		cout << "- Fix bug: bet with negative money" << endl;
-		cout << "- Fix bug: the result shows before betting in roulette" << endl;
-		cout << "- Automatic lose when money is equal or below 0" << endl << endl;
+	*/
+	_sleep (500);
+	cout << "Patch 1.0.0.0: create the foundation of each game" << endl << endl;
+	
+	_sleep (500);
+	cout << "Patch 1.1.1.0:" << endl;
+	cout << "- Put it all in casino verson 1" << endl;
+	cout << "- Write the rule for each game" << endl;
+	cout << "- Include: roulette, guess_number, rule" << endl << endl;
+	
+	_sleep (500);
+	cout << "patch 1.2.2.0:" << endl;
+	cout << "- Add game slot_machine" << endl;
+	cout << "- Write rule for slot_machine" << endl;
+	cout << "- Add money" << endl;
+	cout << "- Playtesting number 2" << endl << endl;
+	
+	_sleep (500);
+	cout << "Patch 2.0.0.0:" << endl;
+	cout << "- Rework the code for better bug fixes" << endl << endl;
+	
+	_sleep (500);
+	cout << "Patch 2.1.1.1:" << endl;
+	cout << "- Fix bug: solflock in all of the game" << endl;
+	cout << "- Create gamecode" << endl;
+	cout << "- Add game and rule for: slot_machine" << endl;
+	cout << "- Add loading screen" << endl << endl;
+	
+	_sleep (500);
+	cout << "Patch 2.2.1.1:" << endl;
+	cout << "- Add game and rule for: crate, paper_scissor_rock" << endl;
+	cout << "- Playtesting number 2" << endl << endl;
+	
+	_sleep (500);
+	cout << "Patch 2.2.2.1:" << endl;
+	cout << "- Improve gamecode" << endl;
+	cout << "- Add Patch" << endl << endl;
+	
+	_sleep (500);
+	cout << "Patch 2.3.3.2:" << endl;
+	cout << "- Automatically put the game on full screen" << endl;
+	cout << "- Add game plinko" << endl;
+	cout << "- Add gamerule for plinko" << endl;
+	cout << "- Fix bug solflock in slot machine" << endl;
+	cout << "- Fix bug gamecode doesn't shows up when leaving" << endl << endl;
+	
+	_sleep (500);
+	cout << "Patch 3.0.1.1:" << endl;
+	cout << "- Added the game to https://dcmtho-cloud.github.io/i-made-a-game/" << endl;
+	cout << "- Delete menu: leave" << endl;
+	cout << "- Added current gamecode to gamecode mode" << endl;
+	cout << "- Fix bug: the code 'press enter to continue' automatically got skipped" << endl;
+	cout << "- fixed plinko animation" << endl << endl;
 
-		_sleep (500);
-		cout << "Patch 3.0.3.3:" << endl;
-		cout << "- Fix bug: doesn't shows the 'yes/no' after playing guess_number" << endl;
-		cout << "- Support clicking on the menu" << endl;
-		cout << "- Fix bug: ask for option before running the machine in paper_scissor_rock" << endl;
-		cout << "- Fix bug not showing the answer after losing in guess_number" << endl;
-		cout << "- Changing the 'above' meaning in guess_number" << endl;
-		cout << "- Fix bug: can roll with others word other than the fixed word" << endl << endl;
+	_sleep (500);
+	cout << "Patch 3.0.2.2:" << endl;
+	cout << "- Fix bug: bet with negative money" << endl;
+	cout << "- Fix bug: the result shows before betting in roulette" << endl;
+	cout << "- Automatic lose when money is equal or below 0" << endl << endl;
 
-		_sleep (500);
-		cout << "Patch 3.0.4.4:" << endl;
-		cout << "- Selecting is now easier" << endl;
-		cout << "- Cleaning up the action in all of the menu" << endl;
-		cout << "- Fix bug: guess_number say you lose after saying you won" << endl;
-		cout << "- Fix bug: reward logic for crate is wrong" << endl;
-		cout << "- Fix bug: roulette game is too janky" << endl;
-		cout << "- Fix bug: after you don't have money, you can still play games" << endl;
-		cout << "- Roulette is easier to play" << endl << endl;
+	_sleep (500);
+	cout << "Patch 3.0.3.3:" << endl;
+	cout << "- Fix bug: doesn't shows the 'yes/no' after playing guess_number" << endl;
+	cout << "- Support clicking on the menu" << endl;
+	cout << "- Fix bug: ask for option before running the machine in paper_scissor_rock" << endl;
+	cout << "- Fix bug not showing the answer after losing in guess_number" << endl;
+	cout << "- Changing the 'above' meaning in guess_number" << endl;
+	cout << "- Fix bug: can roll with others word other than the fixed word" << endl << endl;
+
+	_sleep (500);
+	cout << "Patch 3.0.4.4:" << endl;
+	cout << "- Selecting is now easier" << endl;
+	cout << "- Cleaning up the action in all of the menu" << endl;
+	cout << "- Fix bug: guess_number say you lose after saying you won" << endl;
+	cout << "- Fix bug: reward logic for crate is wrong" << endl;
+	cout << "- Fix bug: roulette game is too janky" << endl;
+	cout << "- Fix bug: after you don't have money, you can still play games" << endl;
+	cout << "- Roulette is easier to play" << endl << endl;
 		
 	cout << "Press enter to continue";
 	cin.ignore(numeric_limits<streamsize>::max(), '\n');

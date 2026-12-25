@@ -420,13 +420,13 @@ void crate()
 				}
 				system ("cls");
 				cout << "the number stopped at " << number << "!" << endl;
-				if (number <= mult)
+				if (number < mult)
 				{
 					cout << "you take too much risk and busted" << endl;
 				}
 				else
 				{
-					bet_up = 100 / (100 - mult);
+					bet_up = 1 + (100 - mult) / 100;
 					bet_up = bet_amount * bet_up;
 					money = money + bet_up;
 					cout << "you won!, you got " << fixed << setprecision(0) << bet_up << " money" << endl;

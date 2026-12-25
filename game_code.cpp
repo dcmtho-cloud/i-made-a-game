@@ -300,14 +300,12 @@ void patch()	// major update -> new game -> quality of life -> bugfix -> mini bu
 		cout << "- Fix bug not showing the answer after losing in guess_number" << endl;
 		cout << "- Changing the 'above' meaning in guess_number" << endl;
 		cout << "- Fix bug: can roll with others word other than the fixed word" << endl;
-		//cout << "- Make it clear how to play in roulette" << endl << endl;
 
 		_sleep (500);
 		cout << "Patch 3.0.3.4:" << endl;
-		cout << "- Fix bug: selecting is not easier!" << endl;
+		cout << "- Fix bug: selecting is incredibly hard!" << endl;
 		cout << "- Fix bug: guess_number say you lose after saying you won" << endl;
 		cout << "- Fix bug: reward logic for crate is wrong" << endl;
-		cout << "- Fix bug: fix reward logic for crate" << endl;
 		cout << "- Fix bug: roulette game is finished" << endl << endl;
 		
 	cout << "Press enter to continue";
@@ -753,6 +751,10 @@ void roulette()
 			else if (bet == "number")
 			{
 				cout << "then what is your bet number?" << endl;
+				cout << "0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10" << endl; //'0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10'
+				cout << "11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19" << endl; //'11', '12', '13', '14', '15', '16', '17', '18', '19'
+				cout << "20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28" << endl; //'20', '21', '22', '23', '24', '25', '26', '27', '28'
+				cout << "29 | 30 | 31 | 32 | 33 | 34 | 35 | 36 | 37" << endl; //'29', '30', '31', '32', '33', '34', '35', '36', '37' 
 				cin >> bet_number;
 				if (bet_number >= 0 && bet_number <= 37)
 				{

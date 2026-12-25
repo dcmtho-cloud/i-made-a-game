@@ -426,9 +426,9 @@ void crate()
 				}
 				else
 				{
-					bet_up = 1 + (100 - mult) / 100;
+					bet_up = (100 - mult) / 100;
 					bet_up = bet_amount * bet_up;
-					money = money + bet_up;
+					money = money + bet_up + bet_amount;
 					cout << "you won!, you got " << fixed << setprecision(0) << bet_up << " money" << endl;
 				}
 				cout << "continue? (yes/no) ";

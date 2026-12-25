@@ -802,9 +802,10 @@ void guess_number()
 						bet = bet * 3;
 					if (times == 5)
 						bet = bet * 2;
-					money = money + bet_amount * bet;
+					bet = bet * bet_amount;
+					money = money + bet;
 					cout << "congrat!!!, you got the number after " << times <<" guess" << endl;
-					cout << "you have " << fixed << setprecision(0) << money << " money" << endl;
+					cout << "you got " << fixed << setprecision(0) << bet << " money" << endl;
 					in_game = false;
 					cout << "continue? (yes/no)";
 					cin >> going;

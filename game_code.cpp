@@ -490,6 +490,7 @@ void code()
 	}
 	else if (input == "sus")
 	{
+		system ("cls");
 		cout << "never gonna give you up" << endl;
 		_sleep (1000);
 		cout << "never gonna let you down" << endl;
@@ -526,7 +527,7 @@ void rule()
 	{
 		cout << "This is the rule for: Slot machine" << endl;
 		_sleep (500);
-		cout << "- Cost: 10 money / roll" << endl;
+		cout << "- Cost: 10 money per roll" << endl;
 		_sleep (500);
 		cout << "- If all of the number is the same, you get 10K money" << endl;
 		_sleep (500);
@@ -600,7 +601,7 @@ void rule()
 	{
 		cout << "This is the rule for: Plinko" << endl;
 		_sleep (500);
-		cout << "- Cost: 10 money / roll" << endl;
+		cout << "- Cost: 10 money per roll" << endl;
 		_sleep (500);
 		cout << "- Each row there is a 50% that the ball will fall either in the left or the right" << endl;
 		_sleep (500);

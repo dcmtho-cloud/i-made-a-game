@@ -62,7 +62,6 @@
       margin: 0;
       width: 2ch;
       min-width: 2ch;
-      /* Use a real, visible block cursor so arrow keys and mouse clicks show exact position */
       caret-color: #ffffff;
       caret-shape: block;
     }
@@ -84,7 +83,7 @@
   </style>
 </head>
 <body>
-  <div id="output-box"><div id="terminal"></div><div id="input-area" style="display:none;"><input type="text" id="user-input" autocomplete="off" spellcheck="false"></div><div id="version-badge">v3.0.3.4.2</div></div>
+  <div id="output-box"><div id="terminal"></div><div id="input-area" style="display:none;"><input type="text" id="user-input" autocomplete="off" spellcheck="false"></div><div id="version-badge">v3.0.3.4.3</div></div>
 
   <script>
     const CACHE_BUSTER = Date.now();
@@ -92,21 +91,18 @@
     const terminal = document.getElementById('terminal');
     const inputArea = document.getElementById('input-area');
     const userInput = document.getElementById('user-input');
-
     let resolveInput = null;
     let escBuffer = '';
 
-    // Add or remove clickable C++ command words here (case-insensitive matching)
     const CLICKABLE_COMMANDS = [
-        'gamecode', 'code', 'rule', 'patch', 'slot_machine',
-        'roulette', 'guess_number', 'crate', 'paper_scissor_rock', 'plinko',
-        'yes', 'no', 'paper', 'scissor', 'rock',
-        'number', 'color', 'black', 'yellow', 'red',
-        '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10',
-        '11', '12', '13', '14', '15', '16', '17', '18', '19',
-        '20', '21', '22', '23', '24', '25', '26', '27', '28',
-        '29', '30', '31', '32', '33', '34', '35', '36', '37'
+      'gamecode', 'code', 'rule', 'patch', 'slot_machine', 'roulette',
+      'guess_number', 'crate', 'paper_scissor_rock', 'plinko', 'yes', 'no',
+      'paper', 'scissor', 'rock', 'number', 'color', 'black', 'yellow', 'red',
+      '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12',
+      '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24',
+      '25', '26', '27', '28', '29', '30', '31', '32', '33', '34', '35', '36', '37'
     ];
+
     const commandSet = new Set(CLICKABLE_COMMANDS.map(cmd => cmd.toLowerCase()));
 
     function escapeHtml(str) {
@@ -119,20 +115,49 @@
 
     function formatRowWithClickableWords(rowChars) {
       const line = rowChars.join('');
-      const isCommandMenuLine = line.includes('/') || line.includes('|');
-      if (!isCommandMenuLine) {
+
+      if (!line.includes('/') && !line.includes('|')) {
         return escapeHtml(line);
       }
-      return line.replace(/[A-Za-z0-9_-]+/g, function(token) {
-        if (commandSet.has(token.toLowerCase())) {
-          const safeAttr = escapeHtml(token);
-          return '<span class="clickable-cmd" data-cmd="' + safeAttr + '">' + escapeHtml(token) + '</span>';
+
+      const segments = line.split(/('[^']*')/g);
+
+      return segments.map((segment, index) => {
+        if (index % 2 === 1) {
+          return escapeHtml(segment);
         }
-        return escapeHtml(token);
-      });
+
+        return segment.replace(/[A-Za-z0-9_-]+/g, function(token, offset, fullStr) {
+          if (!commandSet.has(token.toLowerCase())) {
+            return escapeHtml(token);
+          }
+
+          let leftIdx = offset - 1;
+          while (leftIdx >= 0 && fullStr[leftIdx] === ' ') {
+            leftIdx--;
+          }
+          const charBefore = leftIdx >= 0 ? fullStr[leftIdx] : '';
+
+          let rightIdx = offset + token.length;
+          while (rightIdx < fullStr.length && fullStr[rightIdx] === ' ') {
+            rightIdx++;
+          }
+          const charAfter = rightIdx < fullStr.length ? fullStr[rightIdx] : '';
+
+          const isTouchingDelimiter =
+            charBefore === '/' || charBefore === '|' ||
+            charAfter === '/' || charAfter === '|';
+
+          if (isTouchingDelimiter) {
+            const safeAttr = escapeHtml(token);
+            return '<span class="clickable-cmd" data-cmd="' + safeAttr + '">' + escapeHtml(token) + '</span>';
+          }
+
+          return escapeHtml(token);
+        });
+      }).join('');
     }
 
-    // 2D CMD character buffer (rows x columns)
     let grid = [[]];
     let curRow = 0;
     let curCol = 0;
@@ -142,7 +167,6 @@
       outputBox.scrollTop = outputBox.scrollHeight;
     }
 
-    // Direct cursor positioning called by SetConsoleCursorPosition in C++
     window.setCursor = function(x, y) {
       curCol = Math.max(0, x);
       curRow = Math.max(0, y);
@@ -187,7 +211,6 @@
     }
 
     function syncInputWidth() {
-      // Add +1ch breathing room so the cursor at the end of the word is never clipped
       userInput.style.width = (userInput.value.length + 1) + 'ch';
     }
 
@@ -228,7 +251,6 @@
 
     userInput.addEventListener('input', syncInputWidth);
 
-    // Handle clicking a highlighted command word
     terminal.addEventListener('click', function(e) {
       const target = e.target.closest('.clickable-cmd');
       if (!target) return;
@@ -239,7 +261,6 @@
       }
     });
 
-    // Focus input when clicking empty console space (without breaking text selection inside #user-input)
     document.body.addEventListener('mouseup', function(e) {
       if (e.target === userInput || e.target.closest('.clickable-cmd')) return;
       const selection = window.getSelection();
@@ -250,18 +271,15 @@
       }
     });
 
-    // Auto-focus when typing from anywhere on the page
     document.addEventListener('keydown', function(e) {
       if (document.activeElement === userInput) return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c') return;
-
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v') {
         if (inputArea.style.display !== 'none') {
           userInput.focus();
         }
         return;
       }
-
       if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.length === 1) {
         if (inputArea.style.display !== 'none') {
           window.getSelection().removeAllRanges();
@@ -270,7 +288,6 @@
       }
     });
 
-    // Handle pasted text cleanly
     userInput.addEventListener('paste', function(e) {
       e.preventDefault();
       const pasted = (e.clipboardData || window.clipboardData).getData('text').replace(/[\r\n]+/g, '');

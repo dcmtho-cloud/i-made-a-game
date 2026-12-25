@@ -301,6 +301,14 @@ void patch()	// major update -> new game -> quality of life -> bugfix -> mini bu
 		cout << "- Changing the 'above' meaning in guess_number" << endl;
 		cout << "- Fix bug: can roll with others word other than the fixed word" << endl;
 		//cout << "- Make it clear how to play in roulette" << endl << endl;
+
+		_sleep (500);
+		cout << "Patch 3.0.3.4:" << endl;
+		cout << "- Fix bug: selecting is not easier!" << endl;
+		cout << "- Fix bug: guess_number say you lose after saying you won" << endl;
+		cout << "- Fix bug: reward logic for crate is wrong" << endl;
+		cout << "- Fix bug: fix reward logic for crate" << endl;
+		cout << "- Fix bug: roulette game is finished" << endl << endl;
 		
 	cout << "Press enter to continue";
 	cin.ignore(numeric_limits<streamsize>::max(), '\n');

@@ -98,7 +98,6 @@ struct COORD { int X; int Y; };
 const string ALPHABET = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
 string input_code, result;
 long long decoded_value = 0, decrypted_value, final_value;
-//*/
 
 //for menu
 string menu, session;
@@ -114,8 +113,8 @@ unsigned long long value1, value2, value3;
 unsigned int amount_rolls;
 
 //for roulette
-string color = "null", bet_color;
-int number, parts, number_2, bet;
+string color, bet_color, bet;
+int number, bet_number;
 
 //for rule
 string rule_game_name;
@@ -682,7 +681,7 @@ void roulette()
 		{
 			cin.clear();
 			cin.ignore(10000, '\n');
-			cout << "that is not a valid number, please try again!" << endl;
+			cout << "that is not a valid wager amount, please try again!" << endl;
 		}
 		else
 		{
@@ -717,44 +716,61 @@ void roulette()
 			bet_color = "";
 			cout << "what is your bet? (number / color)" << endl;
 			cin >> bet;
-			stringstream ss(bet_color);
-			ss >> bet;			
-			if (bet_color == "black" || bet_color == "red" || bet_color == "yellow")
+			if (bet == "color")
 			{
-				cout << "the ball is rolling... ";
-				_sleep (5000);
-				cout << "the ball landed in " << number << " " << color << "!" << endl;
-				if (bet_color == color)
+				cout << "then what is your bet color?" << endl;
+				cin >> bet_color;
+				if (bet_color == "black" || bet_color == "red" || bet_color == "yellow")
 				{
-					cout << "you won!!!" << endl;
-					if (color == "yellow")
-						money = money + bet_amount * 17;
+					cout << "the ball is rolling... ";
+					_sleep (5000);
+					cout << "the ball landed in " << number << " " << color << "!" << endl;
+					if (bet_color == color)
+					{
+						cout << "you won!!!, you got " << bet_amount << " money" << endl;
+						if (color == "yellow")
+							money = money + bet_amount * 16;
+						else
+							money = money + bet_amount * 2;
+					}
 					else
-						money = money + bet_amount * 2;
+						cout << "badluck, you lose" << endl;
 				}
 				else
-					cout << "badluck, you lose" << endl;
+				{
+					cout << "that is not a valid bet, money return" << endl;
+					money = money + bet_amount;
+				}
 			}
-			else if (ss.fail())
+			else if (bet == "number")
 			{
-				cout << "that is not a valid bet. money return";
-				money = money + bet_amount;
+				cout << "then what is your bet number?" << endl;
+				cin >> bet_number;
+				if (bet_number >= 0 && bet_number <= 37)
+				{
+					cout << "the ball is rolling... ";
+					_sleep (5000);
+					cout << "the ball landed in " << number << " " << color << "!" << endl;
+					if (bet_number == number)
+					{
+						cout << "you won!!!" << endl;
+						money = money + bet_amount * 37;
+					}							
+					else
+						cout << "badluck, you lose" << endl;
+				}
+				else
+				{
+					cout << "that is not a valid bet, money return" << endl;
+					money = money + bet_amount;
+				}
 			}
 			else
 			{
-				cout << "the ball is rolling... ";
-				_sleep (5000);
-				cout << "the ball landed in " << number << " " << color << "!" << endl;
-				if (bet == number)
-				{
-					cout << "you won!!!" << endl;
-					money = money + bet_amount * 38;
-				}
-												
-				else
-					cout << "badluck, you lose" << endl;
+				cout << "that is not a valid bet, money return" << endl;
+				money = money + bet_amount;
 			}
-			
+
 			cout << "continue? (yes/no) ";
 			cin >> going;
 		}
@@ -793,19 +809,19 @@ void guess_number()
 				if (guess == number && times < 6)
 				{
 					if (times == 1)
-						bet = bet * 13;
+						mult = 13;
 					if (times == 2)
-						bet = bet * 8;
+						mult = 8;
 					if (times == 3)
-						bet = bet * 5;
+						mult = 5;
 					if (times == 4)
-						bet = bet * 3;
+						mult = 3;
 					if (times == 5)
-						bet = bet * 2;
-					bet = bet * bet_amount;
-					money = money + bet;
+						mult = 2;
+					bet_amount = bet_amount * mult;
+					money = money + bet_amount;
 					cout << "congrat!!!, you got the number after " << times <<" guess" << endl;
-					cout << "you got " << fixed << setprecision(0) << bet << " money" << endl;
+					cout << "you got " << fixed << setprecision(0) << bet_amount << " money" << endl;
 					in_game = false;
 					cout << "continue? (yes/no)";
 					cin >> going;
@@ -819,7 +835,7 @@ void guess_number()
 						cout << "above your number" << endl;
 					cout << "you have guessed " << times <<" times" << endl;
 				}
-				if (times >= 5)
+				if (times >= 5 && in_game == true)
 				{
 					cout << "you lose, the number is: " << number << ". try again? (yes/no)";
 					cin >> going;

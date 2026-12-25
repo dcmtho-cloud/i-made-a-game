@@ -134,7 +134,7 @@ string option, m_option;
 // plinko
 int height = 0, column = 68;
 
-int direction;
+//int direction;
 struct COORD toado = {0, 0};
 
 void plinko()
@@ -302,11 +302,14 @@ void patch()	// major update -> new game -> quality of life -> bugfix -> mini bu
 		cout << "- Fix bug: can roll with others word other than the fixed word" << endl;
 
 		_sleep (500);
-		cout << "Patch 3.0.3.4:" << endl;
-		cout << "- Fix bug: selecting is incredibly hard!" << endl;
+		cout << "Patch 3.0.4.4:" << endl;
+		cout << "- Selecting is now easier" << endl;
+		cout << "- Cleaning up the action in all of the menu" << endl;
 		cout << "- Fix bug: guess_number say you lose after saying you won" << endl;
 		cout << "- Fix bug: reward logic for crate is wrong" << endl;
-		cout << "- Fix bug: roulette game is finished" << endl << endl;
+		cout << "- Fix bug: roulette game is too janky" << endl;
+		cout << "- Fix bug: after you don't have money, you can still play games" << endl;
+		cout << "- Roulette is easier to play" << endl << endl;
 		
 	cout << "Press enter to continue";
 	cin.ignore(numeric_limits<streamsize>::max(), '\n');
@@ -316,7 +319,7 @@ void patch()	// major update -> new game -> quality of life -> bugfix -> mini bu
 void paper_scissor_rock()
 {
 	going = "yes";
-	while (going == "yes")
+	while (going == "yes" && money > 0)
 	{
 		system ("cls");
 		cout << "you have " << fixed << setprecision(0) << money << " money" << endl;
@@ -329,6 +332,7 @@ void paper_scissor_rock()
 		}
 		else
 		{
+			system ("cls");
 			money = money - bet_amount;
 			srand(time(NULL));
 			number = rand() % 3;
@@ -385,7 +389,7 @@ void paper_scissor_rock()
 void crate()
 {
 	going = "yes";
-	while (going == "yes")
+	while (going == "yes" && money > 0)
 	{
 		system ("cls");
 		cout << "you have " << fixed << setprecision(0) << money << " money" << endl;
@@ -398,6 +402,8 @@ void crate()
 		}
 		else
 		{
+			
+			system ("cls");
 			money = money - bet_amount;
 			cout << "how much risk are you taking? (unit: percentage)" << endl;
 			if (!(cin >> mult))
@@ -623,12 +629,12 @@ void slot_machine()
 {
 	amount_rolls = 0;
 	cout << "how many time would you like to roll? " << endl;
-	if (!(cin >> amount_rolls) || (amount_rolls * 10 > money || amount_rolls < 0))
+	if (!(cin >> amount_rolls))
 	{
 		cin.clear();
 		cin.ignore(10000, '\n');
 		cout << "that is not a valid number, please try again!" << endl;
-		_sleep(1000);
+		_sleep(3000);
 	}
 	else
 	{
@@ -679,7 +685,7 @@ void slot_machine()
 void roulette()
 {
 	going = "yes";
-	while (going == "yes")
+	while (going == "yes" && money > 0)
 	{
 		system ("cls");
 		cout << "you have " << money << " money" << endl;
@@ -692,6 +698,7 @@ void roulette()
 		}
 		else
 		{
+			system ("cls");
 			money = money - bet_amount;
 			srand(time(NULL));
 			number = rand() % 38;
@@ -723,10 +730,12 @@ void roulette()
 			bet_color = "";
 			cout << "what is your bet? (number / color)" << endl;
 			cin >> bet;
+			system ("cls");
 			if (bet == "color")
 			{
 				cout << "then what is your bet color? (black / red / yellow)" << endl;
 				cin >> bet_color;
+				system ("cls");
 				if (bet_color == "black" || bet_color == "red" || bet_color == "yellow")
 				{
 					cout << "the ball is rolling... ";
@@ -791,8 +800,9 @@ void roulette()
 void guess_number()
 {
 	going = "yes";
-	while (going == "yes")
+	while (going == "yes" && money > 0)
 	{
+		system ("cls");
 		_sleep (500); 
 		cout << "you have " << money << " money" << endl;
 		cout << "how much money are you willing to bet? " << endl;
@@ -804,15 +814,17 @@ void guess_number()
 		}
 		else
 		{
+			system ("cls");
 			money = money - bet_amount;
 			srand (time(NULL));
 			number = rand () % 100 + 1;
 			cout << "the number is being chosen... " << endl;
-			_sleep (1500);
+			_sleep (2000);
 			in_game = true;
 			times = 0;
 			while (in_game)
 			{
+				system ("cls");
 				cout << "guess your number: ";
 				cin >> guess;
 				cout << endl;

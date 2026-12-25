@@ -83,7 +83,7 @@
   </style>
 </head>
 <body>
-  <div id="output-box"><div id="terminal"></div><div id="input-area" style="display:none;"><input type="text" id="user-input" autocomplete="off" spellcheck="false"></div><div id="version-badge">v3.0.3.4.3</div></div>
+  <div id="output-box"><div id="terminal"></div><div id="input-area" style="display:none;"><input type="text" id="user-input" autocomplete="off" spellcheck="false"></div><div id="version-badge">v3.0.4.4.3</div></div>
 
   <script>
     const CACHE_BUSTER = Date.now();
@@ -132,12 +132,21 @@
             return escapeHtml(token);
           }
 
+          // Ignore if directly touching a dot "."
+          const immediateBefore = offset > 0 ? fullStr[offset - 1] : '';
+          const immediateAfter = offset + token.length < fullStr.length ? fullStr[offset + token.length] : '';
+          if (immediateBefore === '.' || immediateAfter === '.') {
+            return escapeHtml(token);
+          }
+
+          // Walk backwards skipping spaces
           let leftIdx = offset - 1;
           while (leftIdx >= 0 && fullStr[leftIdx] === ' ') {
             leftIdx--;
           }
           const charBefore = leftIdx >= 0 ? fullStr[leftIdx] : '';
 
+          // Walk forwards skipping spaces
           let rightIdx = offset + token.length;
           while (rightIdx < fullStr.length && fullStr[rightIdx] === ' ') {
             rightIdx++;
